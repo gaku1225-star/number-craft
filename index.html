@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script>window.NCV='0ff102ae5e04'</script>
+<script>window.NCV='c5cd11eb0ccc'</script>
 <meta name="claude:search" content="ナンバークラフトは、1から10のブロックで平面や立体の枠を埋める子ども向けの数のパズルゲームです。数の並びや計算のふしぎを、クイズとなぞなぞでも楽しめます。使った数のかけ算が得点になります。ラボでブロックをくっつけると、素因数の特徴を持つブロックのキャラが生まれ、ずかんに並びます。明るい空色の画面で、指で運び、軽くさわって回します。ポリオミノ、ポリキューブ、素因数分解の学習ゲーム。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap">
@@ -236,12 +236,15 @@ h1{font-size:clamp(34px,6vw,56px);font-weight:900;line-height:1.1;text-align:cen
 #memo .in{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:14px}#memo h2{font-size:26px;font-weight:900;flex:1}#memo .top{display:flex;align-items:center;gap:12px}
 #memo section{background:var(--paper);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px}#memo h3{font-size:20px;font-weight:900}#memo p{font-size:16px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
 #memo textarea{width:100%;height:84px;border:2px solid var(--line);border-radius:14px;padding:10px;font:500 16px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:#fff;resize:none;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:pan-y;word-break:break-all}
-#memo button{font-weight:900;font-size:19px}#memoMsg{min-height:28px;text-align:center;font-weight:900;color:#c23b1c;font-size:18px}#memoMsg.ok{color:#1d7a55}#memoNow{font-weight:900}
+#memo button{font-weight:900;font-size:19px}#syncOff,#syncOn{display:flex;flex-direction:column;gap:10px}#keyIn{width:100%;height:56px;border:2px solid var(--line);border-radius:14px;padding:0 14px;font-family:inherit;font-size:20px;font-weight:700;color:var(--ink);background:#fff;-webkit-user-select:text;user-select:text;touch-action:auto}#keyShow{font-size:26px;font-weight:900;text-align:center;background:#e4f5fc;border-radius:16px;padding:14px 10px;line-height:1.5;word-break:keep-all;-webkit-user-select:text;user-select:text}#memoMsg{min-height:28px;text-align:center;font-weight:900;color:#c23b1c;font-size:18px}#memoMsg.ok{color:#1d7a55}#memoNow{font-weight:900}
 </style>
-<div id="memo" role="dialog" aria-modal="true" aria-label="つづきコード"><div class="in"><div class="top"><button id="memoBack">おうち</button><h2>つづきコード</h2></div>
+<div id="memo" role="dialog" aria-modal="true" aria-label="つづきコード"><div class="in"><div class="top"><button id="memoBack">おうち</button><h2>きろく</h2></div>
 <div id="memoMsg" role="status"></div>
-<section><h3>きろくを のこす</h3><p>いまの きろくは <span id="memoNow"></span>。 コードを コピーして、 メモや メールに はりつけて おこう。</p><textarea id="codeOut" readonly aria-label="いまの つづきコード"></textarea><button class="hot" id="copyCode">コードを コピー</button></section>
-<section><h3>つづきから あそぶ</h3><p>まえに のこした コードを したに はりつけてね。 いまの きろくに たされるよ（きえないよ）。</p><textarea id="codeIn" aria-label="のこした コードを はりつける" placeholder="NC1:…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button class="sun" id="loadCode">よみこむ</button></section>
+<section id="syncBox"><h3>ほかの スマホや iPadと そろえる</h3>
+<div id="syncOff"><p>さいしょの 1だいで 「あいことばを つくる」を おしてね。</p><button class="hot" id="mkKey">あいことばを つくる</button><p>2だいめからは、 おなじ あいことばを いれてね。</p><input id="keyIn" aria-label="あいことば" placeholder="4つの ことば" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="sun" id="setKey">いれる</button></div>
+<div id="syncOn"><p>この あいことばを べつの きかいで いれると、 きろくが じどうで そろうよ。 メモにも かいて おこう。</p><div id="keyShow"></div><p id="keyAt"></p><button class="sun" id="syncNow">いま そろえる</button><button id="offKey">この きかいでは やめる</button></div></section>
+<section><h3>コードで きろくを のこす</h3><p>いまの きろくは <span id="memoNow"></span>。 コードを コピーして、 メモや メールに はりつけて おこう。</p><textarea id="codeOut" readonly aria-label="いまの つづきコード"></textarea><button class="hot" id="copyCode">コードを コピー</button></section>
+<section><h3>コードから つづきを あそぶ</h3><p>まえに のこした コードを したに はりつけてね。 いまの きろくに たされるよ（きえないよ）。</p><textarea id="codeIn" aria-label="のこした コードを はりつける" placeholder="NC1:…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button class="sun" id="loadCode">よみこむ</button></section>
 <section id="addHome"><h3>おうちの ひとへ</h3><p>iPadや iPhoneでは、 Safariの 共有ボタンから 「ホーム画面に追加」を して、 その アイコンから あそんでください。 Safariの ままだと、 しばらく あそばないと きろくが きえることが あります。 アイコンを つくったら、 コードで きろくを うつせます。</p></section></div></div>
 <div id="fly"></div><div id="toast" role="status"></div>
 <script>
@@ -489,7 +492,8 @@ function merge(o){if(!o)return;ver++;
 try{merge(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 let ref=null,cloud=false,busy=false,again=false;const sent={};
 const pages=()=>{const o={};for(let k=0;k<10;k++){const pick=a=>zipAll(Object.fromEntries(Object.entries(a).filter(([n,v])=>Math.floor((n-1)/10)===k&&v.length))),p={shapes:pick(D.shapes),solid:pick(D.solid)};if(Object.keys(p.shapes).length+Object.keys(p.solid).length)o['p'+k]=JSON.stringify(p)}if(Object.keys(D.mine).length)o.mine=JSON.stringify({mine:D.mine});o.main=JSON.stringify({...D,shapes:{},solid:{},mine:{}});return o};
-function save(){ver++;try{localStorage.setItem(KEY,JSON.stringify({...D,shapes:zipAll(D.shapes),solid:zipAll(D.solid)}))}catch(e){}push()}
+function store(){try{localStorage.setItem(KEY,JSON.stringify({...D,shapes:zipAll(D.shapes),solid:zipAll(D.solid)}))}catch(e){}}
+function save(){ver++;store();push();later()}
 async function push(){if(!cloud)return;if(busy){again=true;return}busy=true;const o=pages();for(const k in o)if(sent[k]!==o[k])try{await ref.doc('save/'+k).set({json:o[k]});sent[k]=o[k]}catch(e){break}busy=false;if(again){again=false;push()}}
 (async()=>{try{const db=await window.claude?.use?.('db');if(!db)return;ref=db;db.collection('save').onSnapshot(s=>{const was=JSON.stringify(D);for(const d of s.docs)try{const j=d.data().json;if(d.id)sent[d.id]=j;merge(JSON.parse(j))}catch(e){}if(!s.metadata?.fromCache&&!cloud){cloud=true;save()}if(JSON.stringify(D)===was)return;if(cur==='home')home();if(cur==='sel')menu();if(cur==='book'&&!$('page').classList.contains('on'))book()},()=>{})}catch(e){}})();
 // その数の仲間（作った形と特別な姿）
@@ -1440,9 +1444,9 @@ async function readCode(s){const t=s.normalize('NFKC').replace(/[\s\u200b-\u200d
  else{for(const d of(t.match(/[\w-]{60,}/g)||[]))for(const k of['1','0'])if(!o)try{const q=await open1(k,d);if(q&&typeof q==='object'&&q.v)o=q}catch(e){}if(!o)return`コードの はじめか おわりが ぬけているみたい（はじめの もじ「${t.slice(0,6)}」・${t.length}もじ）。「NC1:」から さいごまで いるよ`}
  try{merge(o)}catch(e){return'コードを よみこめなかったよ'}save();return''}
 const tally=()=>`キャラ ${range(MAX).filter(i=>folk(i+1).length).length}たい・クリア ${new Set(Object.keys(D.rec).map(k=>k.split('/')[0])).size}もん`;
-let codeNow='';const memoSay=(t,ok)=>{$('memoMsg').textContent=t;$('memoMsg').classList.toggle('ok',!!ok)};
+let codeNow='';const memoSay=(t,ok)=>{$('memoMsg').textContent=t;$('memoMsg').classList.toggle('ok',!!ok);if(t)$('memo').scrollTop=0};
 const memoFill=async()=>{$('codeOut').value='';$('copyCode').disabled=true;codeNow=await codeOf();$('codeOut').value=codeNow;$('copyCode').disabled=false;$('memoNow').textContent=tally()};
-$('toMemo').onclick=()=>{$('memo').classList.add('on');$('codeIn').value='';memoSay('');$('addHome').style.display=window.NCV&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'':'none';memoFill()};
+$('toMemo').onclick=()=>{$('memo').classList.add('on');$('codeIn').value='';memoSay('');$('addHome').style.display=window.NCV&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'':'none';syncShow();memoFill()};
 $('memoBack').onclick=()=>{$('memo').classList.remove('on');document.activeElement?.blur?.();home()};
 const pickAll=()=>{const e=$('codeOut');e.focus();e.setSelectionRange(0,e.value.length)};
 $('copyCode').onclick=()=>{const good=()=>memoSay(`コピーしたよ（${codeNow.length}もじ）。メモなどに はりつけて のこしてね`,true),bad=()=>{pickAll();memoSay('もじを ぜんぶ えらんだよ。「コピー」を おしてね')};let ok=false;pickAll();try{ok=document.execCommand('copy')}catch(e){}
@@ -1451,8 +1455,35 @@ $('copyCode').onclick=()=>{const good=()=>memoSay(`コピーしたよ（${codeNo
 $('codeOut').addEventListener('click',()=>setTimeout(pickAll,0));$('codeOut').addEventListener('focus',()=>setTimeout(pickAll,0));
 $('loadCode').onclick=async()=>{let t=$('codeIn').value;if(!t.trim()&&window.NCV)try{t=await navigator.clipboard.readText()}catch(e){}if(!t.trim()){memoSay('さきに コードを はりつけてね');return}const er=await readCode(t);if(er){memoSay(er);S.no();return}$('codeIn').value='';S.glow();await memoFill();memoSay('よみこんだよ！　'+tally(),true)};
 
+/* ---------- あいことばで そろえる（Claudeの外に置いた版だけ） ---------- */
+const HOST='https://number-craft.gaku1225-star.workers.dev/',KK='number-craft-key';
+const WORDS='あさひ あずき あひる あられ いかだ いちご いなほ いるか うきわ うさぎ うちわ うなぎ うめぼし えくぼ えだまめ えのぐ えほん おでん おにぎり おはじき おりがみ かえで かえる かかし かざぐるま かたつむり かつお かぼちゃ かもめ からす かるた きつね きなこ きのこ きゃべつ きゅうり きりん くじら くるみ くれよん けむし こあら こおろぎ こたつ こねこ こぶた こまつな ごりら さくら さかな さつまいも さといも さんま しいたけ しじみ しまうま しゃぼんだま しろくま じゃがいも すいか すいとう すすき すずむし すずめ すだち すなば すみれ すもう せんす せんろ そうめん そらまめ たいこ たいやき たけのこ たけうま たぬき たまご たんぽぽ だいこん だちょう だんご ちくわ ちょうちん ちりとり つくえ つくし つばき つばめ つみき てがみ てぶくろ てまり てんぐ でんしゃ とうふ とかげ とまと とんぼ どんぐり なすび なわとび にじます にわとり にんじん にんぎょう ねぎま ねずみ のこぎり のはら はくさい はちみつ はっぱ はなび はまぐり はりねずみ ばけつ ばった ひこうき ひつじ ひなた ひまわり ひよこ ひらめ びわこ ふうせん ふくろう ふとん ふりかけ ぶどう へちま ほうき ほうれんそう ほたて ほたる ぼうし ぼたん まくら まぐろ まつり まめまき みかん みずうみ みつばち みのむし むぎちゃ むささび めだか めろん もぐら もなか もみじ もめん やかん やきいも やどかり やまびこ ゆうひ ゆきだるま ゆびわ ゆりかご ようかん よもぎ よつば らくだ らっこ らっぱ りんご りんどう れいぞうこ れもん れんげ れんこん ろうそく ろばた わかめ わたあめ わなげ わらび'.split(' ');
+const plain=s=>String(s||'').normalize('NFKC').replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[^\u3041-\u3096\u30fc]/g,'');
+let words='',lkey='',syncing=false,again2=false,timer=0,lastPut=0,lastAt=0,trouble=false;
+const keyFrom=async w=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('number-craft:'+plain(w))))].map(x=>x.toString(16).padStart(2,'0')).join('');
+// 中身が同じかを くらべるための まとめ（形は 数ごとの こ数で くらべる）
+const sig=o=>{const cnt=a=>Object.keys(a||{}).filter(n=>a[n]?.length).sort((x,y)=>x-y).map(n=>n+':'+a[n].length).join(),ks=a=>Object.keys(a||{}).sort();return JSON.stringify([cnt(o.shapes),cnt(o.solid),ks(o.rec).map(k=>[k,String(o.rec[k].s),+o.rec[k].k,o.rec[k].b?1:0]),['sq','cu','st'].map(t=>ks(o.sp?.[t])),ks(o.qz).map(k=>[k,o.qz[k]]),ks(o.tri),ks(o.tc),ks(o.rd),ks(o.mine).map(k=>k+(o.mine[k].x?'x':'')),o.lt||0,o.ft||0])};
+const reach=async(k,opt={})=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(HOST+k,{cache:'no-store',signal:c.signal,...opt});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}};
+async function sync(){if(!lkey)return false;if(syncing){again2=true;return false}syncing=true;clearTimeout(timer);timer=0;let ok=false;const k=lkey;
+ try{const o=await reach(k);if(k!==lkey)throw 0;const was=sig(D);merge(o);const now=sig(D);if(now!==was){store();if(cur==='home')home();if(cur==='sel')menu();if(cur==='book'&&!$('page').classList.contains('on'))book()}
+  if(now!==sig(o)){lastPut=Date.now();await reach(k,{method:'PUT',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...D,shapes:zipAll(D.shapes),solid:zipAll(D.solid)})})}
+  lastAt=Date.now();trouble=false;ok=true}catch(e){trouble=true}
+ syncing=false;if(again2){again2=false;later()}if($('memo').classList.contains('on'))syncShow();return ok}
+// 遊んだら 5秒後に送る。つづけて遊んでいるときは 20秒に1回まで
+function later(){if(!lkey)return;clearTimeout(timer);timer=setTimeout(sync,Math.max(5000,20000-(Date.now()-lastPut)))}
+const syncShow=()=>{$('syncBox').style.display=window.NCV?'':'none';$('syncOff').style.display=words?'none':'';$('syncOn').style.display=words?'':'none';$('keyShow').textContent=words;$('offKey').textContent='この きかいでは やめる';const d=new Date(lastAt),t=`${d.getHours()}じ ${d.getMinutes()}ふん`;$('keyAt').textContent=trouble?'いまは つながっていないよ。つながったら じどうで そろうよ':lastAt?`さいごに そろえた：${t}`:'そろえているところ…'};
+const setWords=async w=>{words=w;lkey=w?await keyFrom(w):'';lastAt=0;trouble=false;try{w?localStorage.setItem(KK,w):localStorage.removeItem(KK)}catch(e){}};
+$('mkKey').onclick=async()=>{const r=crypto.getRandomValues(new Uint32Array(4));await setWords([...r].map(v=>WORDS[v%WORDS.length]).join('　'));syncShow();const ok=await sync();syncShow();memoSay(ok?'あいことばが できたよ。べつの きかいにも いれてね':'いまは つながらないみたい。あとで じどうで そろうよ',ok)};
+$('setKey').onclick=async()=>{const w=$('keyIn').value.trim().split(/[\s、，,・]+/).filter(Boolean).join('　');if(plain(w).length<8){memoSay('あいことばを 4つ ぜんぶ いれてね');return}$('setKey').disabled=true;memoSay('さがしているよ…',true);
+ try{const o=await reach(await keyFrom(w));if(!o.v)memoSay('その あいことばの きろくは みつからないよ。もじを たしかめてね。つくったばかりなら 1ぷん まってね');else{await setWords(w);$('keyIn').value='';document.activeElement?.blur?.();const ok=await sync();await memoFill();syncShow();memoSay(ok?'そろったよ！　'+tally():'いまは つながらないみたい。あとで じどうで そろうよ',ok);if(ok)S.glow()}}catch(e){memoSay('いまは つながらないみたい。すこし まって もういちど おしてね')}
+ $('setKey').disabled=false};
+$('syncNow').onclick=async()=>{$('keyAt').textContent='そろえているところ…';const ok=await sync();await memoFill();syncShow();memoSay(ok?'そろったよ！　'+tally():'いまは つながらないみたい',ok)};
+$('offKey').onclick=async()=>{if(!/ほんとう/.test($('offKey').textContent)){$('offKey').textContent='ほんとうに やめる？（きろくは のこるよ）';return}await setWords('');syncShow();memoSay('この きかいでは そろえるのを やめたよ',true)};
+if(window.NCV){(async()=>{let w='';try{w=localStorage.getItem(KK)||''}catch(e){}if(w){await setWords(w);sync()}})();
+ document.addEventListener('visibilitychange',()=>{if(!lkey)return;if(document.hidden){if(timer)sync()}else if(Date.now()-lastAt>20000)sync()});addEventListener('online',()=>sync())}
+
 /* ---------- 起動 ---------- */
-addEventListener('gesturestart',e=>e.preventDefault());addEventListener('contextmenu',e=>{if(!e.target.closest?.('textarea'))e.preventDefault()});
+addEventListener('gesturestart',e=>e.preventDefault());addEventListener('contextmenu',e=>{if(!e.target.closest?.('textarea,input'))e.preventDefault()});
 let ow=innerWidth;addEventListener('resize',()=>{if(innerWidth===ow)return;ow=innerWidth;if(cur==='sel')menu();if(cur==='sun')sunRoom();if(cur==='make')mkDraw()});
 const ro=new ResizeObserver(()=>{if(!drag&&(cur==='lab'||cur==='puzzle')){if(!pcs.length&&!hist.length)dims();draw()}});ro.observe($('bench'));
 const hot=window.claude?.hot;
