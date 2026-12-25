@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script>window.NCV='c5cd11eb0ccc'</script>
+<script>window.NCV='86fa12dab313'</script>
 <meta name="claude:search" content="ナンバークラフトは、1から10のブロックで平面や立体の枠を埋める子ども向けの数のパズルゲームです。数の並びや計算のふしぎを、クイズとなぞなぞでも楽しめます。使った数のかけ算が得点になります。ラボでブロックをくっつけると、素因数の特徴を持つブロックのキャラが生まれ、ずかんに並びます。明るい空色の画面で、指で運び、軽くさわって回します。ポリオミノ、ポリキューブ、素因数分解の学習ゲーム。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap">
@@ -1473,7 +1473,7 @@ async function sync(){if(!lkey)return false;if(syncing){again2=true;return false
 function later(){if(!lkey)return;clearTimeout(timer);timer=setTimeout(sync,Math.max(5000,20000-(Date.now()-lastPut)))}
 const syncShow=()=>{$('syncBox').style.display=window.NCV?'':'none';$('syncOff').style.display=words?'none':'';$('syncOn').style.display=words?'':'none';$('keyShow').textContent=words;$('offKey').textContent='この きかいでは やめる';const d=new Date(lastAt),t=`${d.getHours()}じ ${d.getMinutes()}ふん`;$('keyAt').textContent=trouble?'いまは つながっていないよ。つながったら じどうで そろうよ':lastAt?`さいごに そろえた：${t}`:'そろえているところ…'};
 const setWords=async w=>{words=w;lkey=w?await keyFrom(w):'';lastAt=0;trouble=false;try{w?localStorage.setItem(KK,w):localStorage.removeItem(KK)}catch(e){}};
-$('mkKey').onclick=async()=>{const r=crypto.getRandomValues(new Uint32Array(4));await setWords([...r].map(v=>WORDS[v%WORDS.length]).join('　'));syncShow();const ok=await sync();syncShow();memoSay(ok?'あいことばが できたよ。べつの きかいにも いれてね':'いまは つながらないみたい。あとで じどうで そろうよ',ok)};
+$('mkKey').onclick=async()=>{const pickd=new Set();while(pickd.size<4)pickd.add(WORDS[crypto.getRandomValues(new Uint32Array(1))[0]%WORDS.length]);await setWords([...pickd].join('　'));syncShow();const ok=await sync();syncShow();memoSay(ok?'あいことばが できたよ。べつの きかいにも いれてね':'いまは つながらないみたい。あとで じどうで そろうよ',ok)};
 $('setKey').onclick=async()=>{const w=$('keyIn').value.trim().split(/[\s、，,・]+/).filter(Boolean).join('　');if(plain(w).length<8){memoSay('あいことばを 4つ ぜんぶ いれてね');return}$('setKey').disabled=true;memoSay('さがしているよ…',true);
  try{const o=await reach(await keyFrom(w));if(!o.v)memoSay('その あいことばの きろくは みつからないよ。もじを たしかめてね。つくったばかりなら 1ぷん まってね');else{await setWords(w);$('keyIn').value='';document.activeElement?.blur?.();const ok=await sync();await memoFill();syncShow();memoSay(ok?'そろったよ！　'+tally():'いまは つながらないみたい。あとで じどうで そろうよ',ok);if(ok)S.glow()}}catch(e){memoSay('いまは つながらないみたい。すこし まって もういちど おしてね')}
  $('setKey').disabled=false};
