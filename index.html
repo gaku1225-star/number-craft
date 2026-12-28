@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script>window.NCV='86fa12dab313'</script>
+<script>window.NCV='ff5ba9281c2e'</script>
 <meta name="claude:search" content="ナンバークラフトは、1から10のブロックで平面や立体の枠を埋める子ども向けの数のパズルゲームです。数の並びや計算のふしぎを、クイズとなぞなぞでも楽しめます。使った数のかけ算が得点になります。ラボでブロックをくっつけると、素因数の特徴を持つブロックのキャラが生まれ、ずかんに並びます。明るい空色の画面で、指で運び、軽くさわって回します。ポリオミノ、ポリキューブ、素因数分解の学習ゲーム。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap">
@@ -115,7 +115,7 @@ h1{font-size:clamp(34px,6vw,56px);font-weight:900;line-height:1.1;text-align:cen
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .shake{animation:shake .16s 2}
 @keyframes glow{50%{opacity:.35}}.glow{animation:glow .8s 5}
-@media(max-width:640px){#bar{flex-wrap:wrap;gap:6px}#bar button{font-size:14px;padding:4px 9px;min-height:44px}#sum{order:9;flex-basis:100%}#nums{grid-template-columns:repeat(6,minmax(0,1fr))}#nums button{min-height:56px;font-size:24px}#nums span{height:16px}#desk{flex-direction:column-reverse}#cube.on~#rack{right:0}#cube.on~#pick{right:0;top:140px}#cube{width:100%;flex-direction:row;height:130px}#iso{width:114px;height:114px}#cube button{padding:4px 8px;font-size:15px!important;min-width:44px!important;white-space:nowrap}#fl{font-size:15px}#stand{width:auto}}
+@media(max-width:640px){#bar{flex-wrap:wrap;gap:6px}#bar button{font-size:14px;padding:4px 9px;min-height:44px}#sum{order:9;flex-basis:100%}#nums{grid-template-columns:repeat(6,minmax(0,1fr))}#nums button{min-height:56px;font-size:24px}#nums span{height:16px}#desk{flex-direction:column-reverse}#cube.on~#rack{right:0}#cube.on~#pick{right:0;top:140px}#cube{width:100%;flex-direction:row;height:130px}#iso{width:114px;height:114px}#cube button{padding:4px 8px;font-size:15px!important;min-width:44px!important;white-space:nowrap}#fl{font-size:14px;word-break:keep-all;flex:1;min-width:0;text-align:center}#cube{gap:6px}#cube .row{gap:6px;flex:none}#cube button{flex:none}#stand{width:auto}}
 @media(max-width:860px){#bar{flex-wrap:wrap}#sum{order:9;flex-basis:100%}#sum br{display:none}#sum b{margin-left:10px}}
 </style>
 <section id="play" class="scr">
@@ -604,7 +604,7 @@ $('selBack').onclick=()=>{go('home');home()};
 /* ---------- 作業台（パズルとラボで共通） ---------- */
 let P=null,lv=0,pcs=[],hist=[],sel=null,uid=1,cs=40,W=8,H=6,Dp=1,tx=0,ty=0,z=0,kept={},pickN=0,ghostHint=null,yaw=.65,V=null,lens=false;
 const LV=[6,9,12,16,22],LW=[8,12,16,28,38],TOPV=LV.length-1,lastC={};
-let lab3=false;const HI=4;
+let lab3=false;const HI=10;
 const total=()=>pcs.reduce((a,p)=>a+p.n,0),lab=()=>cur==='lab',solidOn=()=>lab()?lab3:P.d3;
 const inT=(x,y,k)=>!lab()&&(P.full?x>=tx&&y>=ty&&k>=0&&x<tx+P.k&&y<ty+P.k&&k<(P.d3?P.k:1):P.set.has((x-tx)+','+(y-ty)+','+k)),dimOf=p=>p.full?[p.k,p.k,p.d3?p.k:1]:box(p.c);
 const aspect=()=>{const b=$('bench');return b.clientWidth>50?b.clientWidth/b.clientHeight:1.6};
@@ -632,7 +632,11 @@ function snapTo(c,x,y,k,skip){if(lab()||P.t!=='sq'||cs>=26)return near(c,x,y,k,s
  for(let b=Math.max(0,Math.ceil(y-R));b<=Math.min(H-h,y+R);b++)for(let a=Math.max(0,Math.ceil(x-R));a<=Math.min(W-w,x+R);a++){const d=Math.hypot(a-x,b-y);if(d>R||!c.every(q=>!o[(b+q[1])*W+a+q[0]]))continue;const inn=c.every(q=>inT(a+q[0],b+q[1],k)),v=inn?d-2.2*rim.filter(q=>hit(a+q[0],b+q[1])).length/rim.length:d;if(v<bd){bd=v;best=[a,b]}}return best}
 function grow(){if(!lab())return;if(!pcs.length){lv=0;dims();return}
  const all=pcs.flatMap(cellsOf),x0=mn(all,0),x1=mx(all,0),y0=mn(all,1),y1=mx(all,1);
- if((x0<=0||y0<=0||x1>=W-1||y1>=H-1)&&lv<TOPV){lv++;dims();const dx=Math.floor((W-(x1-x0+1))/2)-x0,dy=Math.floor((H-(y1-y0+1))/2)-y0;pcs.forEach(p=>{p.x+=dx;p.y+=dy})}}
+ if((x0<=0||y0<=0||x1>=W-1||y1>=H-1)&&lv<TOPV){wider()}}
+// 盤を1段階ひろげて、置いてあるブロックを まんなかへ寄せる
+function wider(){lv++;dims();if(!pcs.length)return;const all=pcs.flatMap(cellsOf),x0=mn(all,0),x1=mx(all,0),y0=mn(all,1),y1=mx(all,1),dx=Math.floor((W-(x1-x0+1))/2)-x0,dy=Math.floor((H-(y1-y0+1))/2)-y0;pcs.forEach(p=>{p.x+=dx;p.y+=dy})}
+// ラボでは、持ったブロックが置ける広さになるまで ひろげる
+function room(c,k){const[w,h]=box(c);while(lab()&&lv<TOPV&&(w+2>W||h+2>H||!near(c,0,0,k)))wider()}
 const group=p=>{const at={};pcs.forEach(q=>cellsOf(q).forEach(c=>at[c.join()]=q));const seen=new Set([p]),st=[p];while(st.length)for(const c of cellsOf(st.pop()))for(const d of near6){const r=at[[c[0]+d[0],c[1]+d[1],c[2]+d[2]].join()];if(r&&!seen.has(r)){seen.add(r);st.push(r)}}return[...seen]};
 const inside=()=>pcs.filter(p=>cellsOf(p).every(q=>inT(...q)));
 
@@ -659,7 +663,7 @@ function draw(ghost,hide){
 function solid(){if(lab()){iso($('iso'),pcs.flatMap(p=>cellsOf(p).map(q=>({p:q,c:tint(p.n)}))),yaw,$('iso').clientWidth||220,z);return}if(P.full&&P.N>27){const k=P.k,o=new Uint16Array(k**3);pcs.forEach(p=>p.c.forEach(q=>{const a=p.x+q[0]-tx,b=p.y+q[1]-ty,d=p.z+q[2];if(a>=0&&b>=0&&a<k&&b<k&&d<k)o[(d*k+b)*k+a]=p.n}));isoBig($('iso'),[k,k,k],(a,b,d)=>{const n=a<0||b<0||a>=k||b>=k||d>=k?0:o[(d*k+b)*k+a];return n&&tint(n)},yaw,$('iso').clientWidth||220,z);return}const at={};pcs.forEach(p=>cellsOf(p).forEach(q=>at[q.join()]=p.n));iso($('iso'),P.c.map(q=>{const n=at[[q[0]+tx,q[1]+ty,q[2]].join()];return{p:q,c:n?tint(n):null}}).filter(q=>q.c||q.p[2]>=z),yaw,$('iso').clientWidth||220,z)}
 {let sx=null,sy0,spin=0;const c=$('iso');c.addEventListener('pointerdown',e=>{sx=e.clientX;sy0=yaw;try{c.setPointerCapture(e.pointerId)}catch(_){}});c.addEventListener('pointermove',e=>{if(sx!==null){yaw=sy0-(e.clientX-sx)*.012;if(!spin){spin=1;requestAnimationFrame(()=>{spin=0;solid()})}}});for(const t of['pointerup','pointercancel'])c.addEventListener(t,()=>sx=null)}
 $('up').onclick=()=>{if(z<Dp-1){z++;S.turn();draw()}};$('dn').onclick=()=>{if(z){z--;S.turn();draw()}};
-$('stand').onclick=()=>{const p=pcs.find(p=>p.id===sel);if(!p)return;const c=rise(p.c),h=box(c)[2];if(h>Dp){toast('たかさが たりないよ');nudge();return}const k=Math.min(z,Dp-h),s=near(c,p.x,p.y,k,p,6);if(!s){nudge();return}snap();p.c=c;[p.x,p.y]=s;p.z=k;S.turn();draw();check()};
+$('stand').onclick=()=>{const p=pcs.find(p=>p.id===sel);if(!p)return;const c=rise(p.c),h=box(c)[2];if(h>Dp){toast('たかさが たりないよ');nudge();return}const k=Math.min(z,Dp-h),s=near(c,p.x,p.y,k,p,6)||near(c,p.x,p.y,k,p,99,(a,b)=>fits(c,a,b,k))||near(c,p.x,p.y,k,p);if(!s){nudge();return}snap();p.c=c;[p.x,p.y]=s;p.z=k;S.turn();draw();check()};
 
 /* 数字ボタンと形の列 */
 const GIFT=[...RE.map((_,i)=>'re'+(i+1)),...HO.map((_,i)=>'ho'+(i+1))];
@@ -703,26 +707,30 @@ addEventListener('pointermove',e=>{const d=drag;if(!d||e.pointerId!==d.id)return
  if(!d.moved){const mx=e.clientX-d.sx,my=e.clientY-d.sy;if(d.pan){if(d.tall)$('rack').scrollTop=d.st-my;else $('rack').scrollLeft=d.sl-mx;return}if(Math.hypot(mx,my)<10)return;
   if(d.cap&&(d.tall?Math.abs(my)>Math.abs(mx):Math.abs(mx)>Math.abs(my))){if(d.mouse)d.pan=true;else drag=null;return} // 横になぞったときは列を送る
   d.moved=true;S.pick();if(lab()&&d.from==='tray'&&total()+d.p.n>MAX){toast(MAX+'まで つくれるよ');S.no();stop();return}
-  if(d.from==='tray')use(d.p);if(pickN){pickN=0;$('rack').classList.remove('on');$('nums').querySelectorAll('.on').forEach(b=>b.classList.remove('on'))}d.z=d.from==='bench'?d.p.z:Math.max(0,Math.min(z,Dp-box(d.p.c)[2]));$('fly').innerHTML=pieceSvg(d.p.n,d.p.c,cs);draw(null,d.p)}
- const[x,y]=where(e),r=$('bs').getBoundingClientRect();$('fly').style.transform=`translate3d(${r.left+(x-(V?V.x:0))*cs}px,${r.top+(y-(V?V.y:0))*cs}px,0)`;
- const s=snapTo(d.p.c,x,y,d.z,d.p),k=s?s.join():'';if(k!==d.k){d.k=k;d.spot=s;ghostAt(s&&{c:d.p.c,x:s[0],y:s[1],z:d.z})}});
-function stop(){drag=null;$('fly').innerHTML='';draw()}
+  if(d.from==='tray')use(d.p);if(pickN){pickN=0;$('rack').classList.remove('on');$('nums').querySelectorAll('.on').forEach(b=>b.classList.remove('on'))}d.z=d.from==='bench'?d.p.z:Math.max(0,Math.min(z,Dp-box(d.p.c)[2]));if(d.from==='tray')room(d.p.c,d.z);draw(null,d.p);$('fly').innerHTML=pieceSvg(d.p.n,d.p.c,cs)}
+ const[x0,y0]=where(e),r=$('bs').getBoundingClientRect(),{c,s,x,y}=aim(d.p,x0,y0,d.z);if(c!==d.p.c&&!d.spun||c===d.p.c&&d.spun){d.spun=c!==d.p.c;$('fly').innerHTML=pieceSvg(d.p.n,c,cs)}$('fly').style.transform=`translate3d(${r.left+(x-(V?V.x:0))*cs}px,${r.top+(y-(V?V.y:0))*cs}px,0)`;
+ const k=s?s.join()+(d.spun?'r':''):'';if(k!==d.k){d.k=k;d.spot=s;d.c=c;ghostAt(s&&{c,x:s[0],y:s[1],z:d.z})}});
+function stop(){drag=null;$('fly').innerHTML='';if(lab()&&!pcs.length)grow();draw()}
 addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id)stop()});
 addEventListener('pointerup',e=>{const d=drag;if(!d||e.pointerId!==d.id)return;
  if(!d.moved){drag=null;if(!d.pan)d.tap();return}
  const over=document.elementFromPoint(e.clientX,e.clientY)?.closest('#nums');
  if(d.from==='bench'&&over){snap();pcs=pcs.filter(p=>p!==d.p);S.drop();stop();grow();draw();return}
  if(!d.spot||over){if(!over)S.no();stop();return}
- snap();[d.p.x,d.p.y]=d.spot;d.p.z=d.z;if(d.from==='tray')pcs.push(d.p);sel=d.p.id;S.drop();grow();stop();nums();check()});
+ snap();[d.p.x,d.p.y]=d.spot;d.p.z=d.z;d.p.c=d.c;if(d.from==='tray')pcs.push(d.p);sel=d.p.id;S.drop();grow();stop();nums();check()});
 // 大きな問題では、さわるだけで 左上から順に すきまへ入る
 function firstFit(p){const o=occ(),h=box(p.c)[2],see=(a,b,c)=>!V||a>=V.x-.01&&b>=V.y-.01&&a+box(c)[0]<=V.x+V.w+.01&&b+box(c)[1]<=V.y+V.h+.01,[fw,fh]=dimOf(P);let best=null;
  for(const all of V?[false,true]:[true])for(let k=Math.min(z,Dp-h);k<=Dp-h;k++){for(const c of[p.c,turnZ(p.c)]){const[w,l]=box(c);out:for(let b=ty;b<=ty+fh-l;b++)for(let a=tx;a<=tx+fw-w;a++){if(best&&(b>best.y||b===best.y&&a>=best.x))break out;if((all||see(a,b,c))&&c.every(q=>inT(a+q[0],b+q[1],k+q[2])&&!o[((k+q[2])*H+b+q[1])*W+a+q[0]]))best={c,x:a,y:b,z:k}}}if(best)return best}return null}
 function tapTray(p){if(lab()&&total()+p.n>MAX){toast(MAX+'まで つくれるよ');S.no();return}
  if(!lab()&&P.N>25){const f=firstFit(p);if(f){snap();Object.assign(p,f);z=p.z;pcs.push(p);sel=p.id;if(V&&(p.x+.5<V.x||p.y+.5<V.y||p.x>V.x+V.w||p.y>V.y+V.h))seat(p.x+box(p.c)[0]/2,p.y+box(p.c)[1]/2);S.drop();draw();nums();check();return}toast('この かたちが はいる すきまは ないよ')}
  const h=box(p.c)[2],k=Math.max(0,Math.min(z,Dp-h)),[w,l]=box(p.c),out=(a,b)=>p.c.every(q=>!inT(a+q[0],b+q[1],k+q[2]));
- let s=near(p.c,lab()?(W-w)/2:0,lab()?(H-l)/2:0,k,null,99,out);while(!s&&lab()&&lv<TOPV){lv++;dims();s=near(p.c,0,0,0)}s=s||near(p.c,0,0,k);
+ let s=near(p.c,lab()?(W-w)/2:0,lab()?(H-l)/2:0,k,null,99,out);if(!s&&lab()){room(p.c,k);s=near(p.c,(W-w)/2,(H-l)/2,k)}s=s||near(p.c,0,0,k);
  if(!s){nudge();return}snap();[p.x,p.y]=s;p.z=k;pcs.push(p);sel=p.id;S.drop();grow();draw();nums();check()}
-function turn(p){const c=turnZ(p.c),[w,h]=box(p.c),[a,b]=box(c),s=near(c,p.x+Math.floor((w-a)/2),p.y+Math.floor((h-b)/2),p.z,p,3);sel=p.id;if(str(c)===str(p.c)){draw();return}if(!s){nudge();draw();return}snap();p.c=c;[p.x,p.y]=s;S.turn();grow();draw();check()}
+// パズルのわくに ぴったり入るか。近くで回せないときは、わくの中のすきま、わくの外の順にさがす
+const fits=(c,a,b,k)=>!lab()&&c.every(q=>inT(a+q[0],b+q[1],k+q[2])),seek=(c,p)=>lab()?null:near(c,p.x,p.y,p.z,p,99,(a,b)=>fits(c,a,b,p.z))||near(c,p.x,p.y,p.z,p);
+// 引っぱっているとき、そのままの向きで入らず、回せば すきまに入るなら回す
+function aim(p,x,y,k){const s=snapTo(p.c,x,y,k,p),keepIt={c:p.c,s,x,y};if(lab()||s&&fits(p.c,s[0],s[1],k))return keepIt;const c=turnZ(p.c);if(str(c)===str(p.c))return keepIt;const[w,h]=box(p.c),x2=x+(w-h)/2,y2=y+(h-w)/2,t=near(c,x2,y2,k,p,1.3,(a,b)=>fits(c,a,b,k));return t&&(!s||Math.hypot(t[0]-x2,t[1]-y2)<Math.hypot(s[0]-x,s[1]-y))?{c,s:t,x:x2,y:y2}:keepIt}
+function turn(p){const c=turnZ(p.c),[w,h]=box(p.c),[a,b]=box(c);while(lab()&&lv<TOPV&&(a>W||b>H))wider();const s=near(c,p.x+Math.floor((w-a)/2),p.y+Math.floor((h-b)/2),p.z,p,3)||seek(c,p);sel=p.id;if(str(c)===str(p.c)){draw();return}if(!s){nudge();draw();return}snap();p.c=c;[p.x,p.y]=s;S.turn();grow();draw();check()}
 $('undo').onclick=()=>{if(!hist.length)return;work();[pcs,lv,W,H]=JSON.parse(hist.pop());ghostHint=null;S.turn();draw()};
 $('clear').onclick=()=>{work();snap();pcs=[];grow();S.drop();draw()};
 $('mul').onclick=()=>{const p=pcs.find(p=>p.id===sel)||pcs[pcs.length-1];if(!p)return;const n=group(p).reduce((a,q)=>a+q.n,0),rest=total()-n,k=[2,3,4,5,10].filter(k=>rest+n*k<=MAX);if(!k.length){toast(MAX+'まで つくれるよ');S.no();return}
