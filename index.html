@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<script>window.NCV='ff5ba9281c2e'</script>
+<script>window.NCV='33806ce8f1e8'</script>
 <meta name="claude:search" content="ナンバークラフトは、1から10のブロックで平面や立体の枠を埋める子ども向けの数のパズルゲームです。数の並びや計算のふしぎを、クイズとなぞなぞでも楽しめます。使った数のかけ算が得点になります。ラボでブロックをくっつけると、素因数の特徴を持つブロックのキャラが生まれ、ずかんに並びます。明るい空色の画面で、指で運び、軽くさわって回します。ポリオミノ、ポリキューブ、素因数分解の学習ゲーム。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap">
@@ -250,7 +250,7 @@ h1{font-size:clamp(34px,6vw,56px);font-weight:900;line-height:1.1;text-align:cen
 <script>
 // 古いSafari（iPadOS 16）は、{ } の中の関数から同じ { } の変数が見えなくなるので、関数で囲む
 (()=>{
-const $=i=>document.getElementById(i), MAX=100;
+const $=i=>document.getElementById(i), MAX=100,LMAX=1000; // MAX：ずかんに いつも並べる数、LMAX：ラボで作れる数
 const isInt=x=>Math.abs(x-Math.round(x))<1e-9;
 const range=n=>Array.from({length:n},(_,i)=>i);
 /* ---------- 数の性質 ---------- */
@@ -270,10 +270,14 @@ const turnZ=c=>norm(c.map(q=>[-q[1],q[0],q[2]])),rise=c=>norm(c.map(q=>[q[2],q[1
 const str1=q=>q[0]+','+q[1]+','+q[2];
 const str=c=>c.map(q=>q.join()).sort().join(' ');
 const four=c=>{const o=[c];for(let i=0;i<3;i++)o.push(turnZ(o[i]));return o};
-const rkey=c=>four(norm(c)).map(str).sort()[0];
-const keyOf=c=>{const a=c.map(q=>[q[0],q[1],0]);return [rkey(a),rkey(flip(a))].sort()[0]};
+const R4=[[0,2,4],[3,0,4],[1,3,4],[2,1,4]],R8=[...R4,[1,2,4],[2,0,4],[0,3,4],[3,1,4]],R48=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].flatMap(p=>[0,1,2,3,4,5,6,7].map(b=>p.map((a,i)=>a*2+(b>>i&1))));
+// 100より大きい形：向きをそろえてから短い名前にする
+const bigKey=(c,ms)=>{const lo=[0,1,2].map(i=>mn(c,i)),hi=[0,1,2].map(i=>mx(c,i));let best=null;for(const m of ms){const a=new Int32Array(c.length);for(let i=0;i<a.length;i++){let v=0;for(let j=2;j>=0;j--){const x=m[j]>>1;v=v*256+(m[j]&1?hi[x]-c[i][x]:c[i][x]-lo[x])}a[i]=v}a.sort();let less=!best;if(best)for(let i=0;i<a.length;i++)if(a[i]!==best[i]){less=a[i]<best[i];break}if(less)best=a}
+ let h=2166136261,g=5381;for(const v of best){h=Math.imul(h^v,16777619);h^=h>>>13;g=Math.imul(g,33)+v|0;g^=g<<7}return(h>>>0).toString(36)+(g>>>0).toString(36)};
+const rkey=c=>c.length>100?'r'+bigKey(c,R4):four(norm(c)).map(str).sort()[0];
+const keyOf=c=>{const a=c.map(q=>[q[0],q[1],0]);if(c.length>100)return'b'+bigKey(a,R8);return [rkey(a),rkey(flip(a))].sort()[0]};
 const allTurns=(c,d3)=>{const m=new Map(),st=[norm(c)];while(st.length){const a=st.pop(),k=str(a);if(m.has(k))continue;m.set(k,a);st.push(turnZ(a));if(d3)st.push(rise(a))}return[...m.values()]};
-const key24=c=>allTurns(c,true).map(str).sort()[0],key3=c=>{const a=c.map(q=>[q[0],q[1],q[2]]);return 'd'+[key24(a),key24(flip(a))].sort()[0]};
+const key24=c=>allTurns(c,true).map(str).sort()[0],key3=c=>{const a=c.map(q=>[q[0],q[1],q[2]]);if(c.length>100)return'B'+bigKey(a,R48);return 'd'+[key24(a),key24(flip(a))].sort()[0]};
 const stick=n=>range(n).map(i=>[i,0,0]);
 const plate=(w,h)=>range(w*h).map(i=>[i%w,Math.floor(i/w),0]);
 const stairs=k=>range(k).flatMap(y=>range(y+1).map(x=>[x,y,0]));
@@ -339,6 +343,9 @@ BACK[89]=(C,l,r,t,b)=>[[-1,'#e02f3f',92,0],[1,'#e02f3f',92,0],[-1,'#ff7a1f',74,1
 BACK[97]=(C,l,r,t,b)=>{const y=Math.max(88,Math.min(106,(t+b)/2)),ray=(n,R,k,o,w)=>`<path d="${range(n).map(i=>{const a=o+i*Math.PI*2/n;return`M${pol(100,y,30,a-w)}L${pol(100,y,R*(i%2?.8:1),a)}L${pol(100,y,30,a+w)}Z`}).join('')}" fill="${C(k)}"/>`;return`<circle cx="100" cy="${y}" r="88" fill="none" stroke="${C('#7c5cff')}" stroke-width="7" opacity=".75"/><circle cx="100" cy="${y}" r="74" fill="none" stroke="${C('#38c8ff')}" stroke-width="5" opacity=".85"/>`+ray(16,99,'#ff4fa0',0,.17)+ray(16,96,'#ffb01f',Math.PI/16,.16)+ray(12,82,'#fff6b0',.1,.22)+[[24,18],[178,24],[14,150],[186,146]].map(([x,q])=>`<path d="${starPath(x,y-88+q,7)}" fill="${C('#fff')}"/>`).join('')};
 }
 const partIcon=p=>FRONT[p]?`<svg viewBox="30 40 140 160" aria-hidden="true">${BACK[p]?BACK[p](x=>x,62,138,96,172):''}<g transform="translate(62 96) scale(25.4)"><path d="M0 0h3v3h-3z" fill="#4d6cc9"/><path d="M1 0v3M2 0v3M0 1h3M0 2h3" stroke="#22315c" stroke-width=".05"/></g>${FRONT[p](x=>x,62,138,96,172,plate(3,3),25.4)}</svg>`:p===7?`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="14" y="14" width="72" height="72" rx="12" fill="url(#opal)" stroke="#fff" stroke-width="3"/></svg>`:`<svg viewBox="${TOP[p]?'60 50 80 80':'10 20 180 180'}" aria-hidden="true">${TOP[p]?`<g transform="translate(100 112) scale(1.6)">${TOP[p](x=>x)}</g>`:BACK[p](x=>x,62,138,96,180)}</svg>`;
+// 101からの素数：星が百の位、ひし形が十の位、丸が一の位の「かずの わ」
+for(let p=101;p<LMAX;p+=2)if([3,5,7,11,13,17,19,23,29,31].every(q=>p%q))BACK[p]=(C,l,r,t,b)=>{const y=Math.max(88,Math.min(104,(t+b)/2)),H=Math.round(p*137.5)%360,[A,B,U]=[Math.floor(p/100),Math.floor(p/10)%10,p%10],N=A+B+U,hue=(h,s2,l2)=>C===undefined?'':C(`hsl(${h%360},${s2}%,${l2}%)`),it=[...Array(A).fill(0),...Array(B).fill(1),...Array(U).fill(2)];
+ return`<circle cx="100" cy="${y}" r="83" fill="none" stroke="${hue(H,75,58)}" stroke-width="13" opacity=".85"/><circle cx="100" cy="${y}" r="83" fill="none" stroke="${hue(H,85,78)}" stroke-width="4"/>`+it.map((k,i)=>{const a=-Math.PI/2+(i-(A-1)/2)*Math.PI*2/N,x=100+Math.cos(a)*83,v=y+Math.sin(a)*83;return k===0?`<path d="${starPath(x,v,10)}" fill="${C('#ffd84f')}" stroke="${C('#a86a00')}" stroke-width="1.6"/>`:k===1?`<path d="M${x.toFixed(1)} ${(v-8).toFixed(1)}l6.5 8l-6.5 8l-6.5 -8z" fill="${hue(H+150,80,60)}" stroke="${C('#fff')}" stroke-width="1.6"/>`:`<circle cx="${x.toFixed(1)}" cy="${v.toFixed(1)}" r="5" fill="${C('#fff')}" stroke="${hue(H,70,38)}" stroke-width="2.4"/>`}).join('')};
 const PLANET={1:['#cfd3dc','#a7adbb','#e9ecf2'],8:['#b9a18a','#8f7862','#d8c4ae'],27:['#d9603a','#a63f22','#f08f62'],64:['#f0cf8a','#c79a4e','#fbeecb'],125:['#2f7fe0','#1f5fb4','#7fc1ff'],216:['#3b62d9','#2743a6','#7d9bff'],343:['#a9e6ea','#6fbcc4','#dbf8f9'],512:['#e8cf9a','#b8924f','#f7eac8'],729:['#e9d3b4','#a8693d','#f6e9d6'],1000:['#ffc22e','#f0801a','#ffe98a']},
  STAR={1:'つき',8:'すいせい',27:'かせい',64:'きんせい',125:'ちきゅう',216:'かいおうせい',343:'てんのうせい',512:'どせい',729:'もくせい',1000:'たいよう'};
 // 天体の もようを、ブロック1つずつの色で描く
@@ -402,16 +409,16 @@ function chara3(n,o){
  const c=o.c,yaw=o.yaw??.65,C=o.dark?()=>'#3b5480':x=>x,co=Math.cos(yaw),si=Math.sin(yaw),[w,h,d]=box(c),m=[w/2,h/2,d/2],has=new Set(c.map(str1));
  const R=Math.hypot(w,h),u=Math.min(124/R,120/(R*.42+d*.9),40),pr=(x,y,z)=>{x-=m[0];y-=m[1];z-=m[2];return[(co*x-si*y)*u,(si*x+co*y)*u*.42-z*u*.9]};
  const pts=c.flatMap(q=>[0,1,2,3,4,5,6,7].map(i=>pr(q[0]+(i&1),q[1]+(i>>1&1),q[2]+(i>>2)))),lo=mx(pts,1),ox=100-(mn(pts,0)+mx(pts,0))/2,oy=184-lo,at=(x,y,z)=>{const p=pr(x,y,z);return[p[0]+ox,p[1]+oy]},l=mn(pts,0)+ox,r=mx(pts,0)+ox,t=mn(pts,1)+oy,b=184;
- const near1=q=>(si*(q[0]+.5-m[0])+co*(q[1]+.5-m[1]))*.9+(q[2]+.5-m[2])*.42,ord=c.slice().sort((a,b)=>near1(a)-near1(b));
+ const near1=q=>(si*(q[0]+.5-m[0])+co*(q[1]+.5-m[1]))*.9+(q[2]+.5-m[2])*.42,ord=c.slice().sort((a,b)=>near1(a)-near1(b)),seen1=c.length>100?ord.filter(q=>!has.has(str1([q[0],q[1],q[2]+1]))||!has.has(str1([q[0]+(si>0?1:-1),q[1],q[2]]))||!has.has(str1([q[0],q[1]+(co>0?1:-1),q[2]]))):ord;
  const F=[[[1,0,0],[1,1,0],[1,1,1],[1,0,1],[1,0,0]],[[0,0,0],[0,1,0],[0,1,1],[0,0,1],[-1,0,0]],[[0,1,0],[1,1,0],[1,1,1],[0,1,1],[0,1,0]],[[0,0,0],[1,0,0],[1,0,1],[0,0,1],[0,-1,0]],[[0,0,1],[1,0,1],[1,1,1],[0,1,1],[0,0,1]]],fill=o.dark?C():paint(n),hue=o.dark||seven(n)?[]:[shade(fill,1.2)];
- const cell=ord.map(q=>'<g class="cell">'+F.map(f=>{const v=f[4],turn=si*v[0]+co*v[1];if(!v[2]&&turn<=.02||has.has(str1([q[0]+v[0],q[1]+v[1],q[2]+v[2]])))return'';const d1=[0,1,2,3].map(i=>at(q[0]+f[i][0],q[1]+f[i][1],q[2]+f[i][2]).map(k=>k.toFixed(1)).join(' ')).join('L');if(!o.dark&&c.length>40&&!seven(n))return`<path d="M${d1}Z" fill="${v[2]?hue[0]:shade(fill,.98+turn*.2)}" stroke="#22315c" stroke-opacity=".5" stroke-width="1.1" stroke-linejoin="round"/>`;return`<path d="M${d1}Z" fill="${fill}" stroke="${o.dark?C():'#22315c'}" stroke-opacity="${o.dark?1:.5}" stroke-width="1.5" stroke-linejoin="round"/>`+(o.dark?'':v[2]?`<path d="M${d1}Z" fill="#fff" opacity=".22"/>`:`<path d="M${d1}Z" fill="#101a44" opacity="${(.3-turn*.24).toFixed(2)}"/>`)}).join('')+'</g>').join('');
+ const cell=seen1.map(q=>'<g class="cell">'+F.map(f=>{const v=f[4],turn=si*v[0]+co*v[1];if(!v[2]&&turn<=.02||has.has(str1([q[0]+v[0],q[1]+v[1],q[2]+v[2]])))return'';const d1=[0,1,2,3].map(i=>at(q[0]+f[i][0],q[1]+f[i][1],q[2]+f[i][2]).map(k=>k.toFixed(1)).join(' ')).join('L');if(!o.dark&&c.length>40&&!seven(n))return`<path d="M${d1}Z" fill="${v[2]?hue[0]:shade(fill,.98+turn*.2)}" stroke="#22315c" stroke-opacity=".5" stroke-width="1.1" stroke-linejoin="round"/>`;return`<path d="M${d1}Z" fill="${fill}" stroke="${o.dark?C():'#22315c'}" stroke-opacity="${o.dark?1:.5}" stroke-width="1.5" stroke-linejoin="round"/>`+(o.dark?'':v[2]?`<path d="M${d1}Z" fill="#fff" opacity=".22"/>`:`<path d="M${d1}Z" fill="#101a44" opacity="${(.3-turn*.24).toFixed(2)}"/>`)}).join('')+'</g>').join('');
  const has2=[...new Set(factors(n))],ink=C('#22315c');let i=0,back='',top='';const P=()=>`class="part" data-k="${i++}"`,vt=Math.min(t,b-74);
  for(const p of has2)if(BACK[p])back+=`<g ${P()}>${BACK[p](C,Math.min(l,76),Math.max(r,124),vt,b)}</g>`;
  const row=(has2.includes(2)&&has2.includes(3)&&has2.includes(5)?[3,2,5]:[2,3,5]).filter(p=>has2.includes(p)),g=row.length,tops=c.filter(q=>q[2]===d-1).map(q=>at(q[0]+.5,q[1]+.5,d)).sort((a,b)=>a[0]-b[0]),x0=tops[0]?.[0]||100,x1=tops[tops.length-1]?.[0]||100,sc=Math.max(.6,Math.min(1.05,(x1-x0+u)/g/32));
  row.forEach((p,k)=>{const f=g>1?k/(g-1):.5,x=x0-u*.22+(x1-x0+u*.44)*f,q=tops.reduce((a,z)=>Math.abs(z[0]-x)+z[1]*.02<Math.abs(a[0]-x)+a[1]*.02?z:a);top+=`<g transform="translate(${x.toFixed(1)} ${(q[1]+2).toFixed(1)}) rotate(${((f-.5)*(x1-x0<u?64:36)).toFixed(0)}) scale(${sc.toFixed(2)})"><g ${P()}>${TOP[p](C)}</g></g>`});
  const mid=c.map(q=>at(q[0]+.5,q[1]+.5,q[2]+.4)),L=mid.reduce((a,z)=>z[0]<a[0]?z:a),Rr=mid.reduce((a,z)=>z[0]>a[0]?z:a),half=(Math.abs(co)+Math.abs(si))*u*.5,ax=L[0]-half,bx=Rr[0]+half,low=c.filter(q=>q[2]===0).map(q=>at(q[0]+.5,q[1]+.5,0)),front=low.reduce((a,z)=>z[1]>a[1]?z:a),fx=(front[0]+(mn(low,0)+mx(low,0))/2)/2,fy=front[1],sp=Math.max(10,Math.min(22,u*.4));
  const limb=`<g stroke="${ink}" stroke-width="5.5" stroke-linecap="round" fill="none"><path d="M${fx-sp} ${fy}V${b+9}M${fx+sp} ${fy}V${b+9}M${ax+4} ${L[1]}Q${ax-10} ${L[1]+12} ${ax-13} ${L[1]-8}M${bx-4} ${Rr[1]}Q${bx+10} ${Rr[1]+12} ${bx+13} ${Rr[1]-8}"/></g><g fill="${ink}"><ellipse cx="${fx-sp-2}" cy="${b+11}" rx="9" ry="5.5"/><ellipse cx="${fx+sp+2}" cy="${b+11}" rx="9" ry="5.5"/><circle cx="${ax-13}" cy="${L[1]-10}" r="6"/><circle cx="${bx+13}" cy="${Rr[1]-10}" r="6"/></g>`;
- let face='';if(!o.dark){const cx=(l+r)/2,cy=t+(b-t)*.5;let best=null,bd=1e9;ord.forEach((q,k)=>{const p=at(q[0]+.5,q[1]+.5,q[2]+.55),hid=ord.slice(k+1).some(z=>{const e=at(z[0]+.5,z[1]+.5,z[2]+.55);return Math.hypot(e[0]-p[0],e[1]-p[1])<u*.62}),v=Math.hypot(p[0]-cx,(p[1]-cy)*1.1)+(hid?60:0);if(v<bd){bd=v;best=p}});face=faceOf(best[0],best[1],Math.min(58,Math.max(32,u*1.05)),n)}
+ let face='';if(!o.dark){const cx=(l+r)/2,cy=t+(b-t)*.5;let best=null,bd=1e9;const spot=seen1.map(q=>at(q[0]+.5,q[1]+.5,q[2]+.55));spot.forEach((p,k)=>{const hid=spot.some((e,j)=>j>k&&Math.hypot(e[0]-p[0],e[1]-p[1])<u*.62),v=Math.hypot(p[0]-cx,(p[1]-cy)*1.1)+(hid?60:0);if(v<bd){bd=v;best=p}});face=faceOf(best[0],best[1],Math.min(58,Math.max(32,u*1.05)),n)}
  return `<svg viewBox="0 -12 200 214" role="img" aria-label="${o.dark?'かげ':n+'の りったい'}">${back}${limb}${cell}${top}${has2.filter(p=>FRONT[p]).map(p=>`<g ${P()}>${p===41||p===73?gems(p,C,c,at,si,co):FRONT[p](C,Math.min(l,76),Math.max(r,124),vt,b)}</g>`).join('')}${face}</svg>`;
 }
 
@@ -425,7 +432,7 @@ const outline=c=>{let e=shp.get(c);if(e)return e;const cs2=flat(c),has=new Set(c
 function blocksLite(n,c,s,sel){const e=outline(c),t=String(n),fs=Math.min(e.h*.72,e.w/(t.length*.62),3.2),one=c.length===1;
  return`<g transform="scale(${s})"><path d="${e.d}" fill="${seven(n)?'url(#opal1)':col(n)}"/><path d="${e.inn}" stroke="#fff" stroke-width=".06" opacity=".38"/><path d="${e.edge}" stroke="${sel?'#fff':'#22315c'}" stroke-width="${sel?.2:.13}" stroke-linecap="square" opacity="${sel?1:.7}"/><circle cx="${e.f[0]+.32}" cy="${e.f[1]+.4}" r=".15" fill="#fff"/><circle cx="${e.f[0]+.68}" cy="${e.f[1]+.4}" r=".15" fill="#fff"/><circle cx="${e.f[0]+.34}" cy="${e.f[1]+.42}" r=".08" fill="#22315c"/><circle cx="${e.f[0]+.7}" cy="${e.f[1]+.42}" r=".08" fill="#22315c"/>${one?'':`<text x="${e.at[0]}" y="${e.at[1]+fs*.36}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${n===1||seven(n)?'#22315c':'#fff'}">${n}</text>`}</g>`}
 function blocks(n,c,s,sel){
- if(c.length>25||P&&cur==='puzzle'&&P.N>100)return blocksLite(n,c,s,sel);
+ if(c.length>25||P&&cur==='puzzle'&&P.N>100||cur==='lab'&&total()>100)return blocksLite(n,c,s,sel);
  const k=paint(n),op=seven(n),has=new Set(c.map(q=>q[0]+','+q[1]));let o='';
  for(const[x,y]of c)o+=`<rect x="${x*s+1}" y="${y*s+1}" width="${s-2}" height="${s-2}" rx="${s*.18}" fill="${k}"/><rect x="${x*s+1}" y="${y*s+s*.8}" width="${s-2}" height="${s*.2-1}" rx="${s*.1}" fill="#101a44" opacity=".2"/>`+(!op&&has.has(x+1+','+y)?`<rect x="${x*s+s*.8}" y="${y*s+s*.2}" width="${s*.4}" height="${s*.5}" fill="${k}"/>`:'')+(!op&&has.has(x+','+(y+1))?`<rect x="${x*s+s*.2}" y="${y*s+s*.75}" width="${s*.6}" height="${s*.5}" fill="${k}"/>`:'');
  for(const[x,y]of c)if(!op&&has.has(x+1+','+y)&&has.has(x+','+(y+1))&&has.has(x+1+','+(y+1)))o+=`<rect x="${x*s+s*.7}" y="${y*s+s*.7}" width="${s*.6}" height="${s*.6}" fill="${k}"/>`;
@@ -449,6 +456,7 @@ function isoBig(cv,dim,get,yaw,px,mark,o={}){const[w,h,d]=dim,dpr=Math.min(2,dev
    if(!nx){const X=x+(sx>0?1:0);face([[X,y,z],[X,y+1,z],[X,y+1,z+1],[X,y,z+1]],shd(c,.9),ln)}if(!ny){const Y=y+(sy>0?1:0);face([[x,Y,z],[x+1,Y,z],[x+1,Y,z+1],[x,Y,z+1]],shd(c,.74),ln)}if(!get(x,y,z+1))face([[x,y,z+1],[x+1,y,z+1],[x+1,y+1,z+1],[x,y+1,z+1]],shd(c,1.12),ln)}}
  g.lineWidth=1.4;if(!o.plain)wall(0,0,0,w,h,d,null,'rgba(34,49,92,.38)');o.front?.(g)}
 function iso(cv,cubes,yaw,px,mark){
+ if(cubes.length>150&&cubes.every(q=>q.c)){const ps=cubes.map(q=>q.p),lo=[0,1,2].map(i=>mn(ps,i)),[w,h,d]=[0,1,2].map(i=>mx(ps,i)-lo[i]+1),at=new Array(w*h*d);for(const{p,c}of cubes)at[((p[2]-lo[2])*h+p[1]-lo[1])*w+p[0]-lo[0]]=c;isoBig(cv,[w,h,d],(x,y,z)=>x<0||y<0||z<0||x>=w||y>=h||z>=d?0:at[(z*h+y)*w+x],yaw,px,mark-lo[2],{plain:true});return}
  const dpr=Math.min(2,devicePixelRatio||1);cv.width=px*dpr;cv.height=px*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);if(!cubes.length)return;
  const lo=[0,1,2].map(i=>mn(cubes.map(q=>q.p),i)),hi=[0,1,2].map(i=>mx(cubes.map(q=>q.p),i)+1),m=lo.map((a,i)=>(a+hi[i])/2),co=Math.cos(yaw),si=Math.sin(yaw);
  const R=Math.hypot(hi[0]-lo[0],hi[1]-lo[1]),s=(px-14)/Math.max(R,R*.5+(hi[2]-lo[2])*.87);
@@ -472,13 +480,16 @@ const KEY='number-craft-1',bmax=(a,b)=>{a=BigInt(a);b=BigInt(b);return a>b?a:b},
 const cleanShape=(n,s)=>s&&Array.isArray(s.c)&&Array.isArray(s.r)&&s.c.length===+n&&s.c.every(q=>q.length===3&&q.every(Number.isInteger)&&s.r[q[2]]>0)&&s.r.every(Number.isInteger);
 const recipe=s=>s.r.slice().sort((a,b)=>a-b).join('+');
 const memo=new WeakMap(),kOf=s=>{let k=memo.get(s.c);if(!k)memo.set(s.c,k=s.c[0].length===4?key3(s.c):keyOf(s.c));return k};
-const b36=v=>v.toString(36),zip=c=>c.map(q=>q.slice(0,-1).map(b36).join('')+b36(q[q.length-1]).padStart(2,'0')).join(''),unzip=(s,w)=>({r:s.r,c:typeof s.c==='string'?(s.c.match(new RegExp(`.{${w}}`,'g'))||[]).map(t=>[...t.slice(0,-2)].map(v=>parseInt(v,36)).concat(parseInt(t.slice(-2),36))):s.c}),zipAll=o=>Object.fromEntries(Object.entries(o).map(([n,a])=>[n,a.map(s=>({c:zip(s.c),r:s.r}))]));
+const b36=v=>v.toString(36),b2=v=>v.toString(36).padStart(2,'0'),runs=c=>{const t=c[0].length===4,a=c.map(q=>t?q:[q[0],q[1],0,q[2]]).sort((p,q)=>p[2]-q[2]||p[1]-q[1]||p[0]-q[0]),o=[];for(const q of a){const e=o[o.length-1];if(e&&e[2]===q[2]&&e[1]===q[1]&&e[3]===q[3]&&e[0]+e[4]===q[0])e[4]++;else o.push([...q,1])}return'~'+o.map(e=>b2(e[0])+b2(e[1])+b36(e[2])+b2(e[4])+b2(e[3])).join('')},
+ unrun=(s,w)=>(s.slice(1).match(/.{9}/g)||[]).flatMap(t=>{const v=(a,b)=>parseInt(t.slice(a,b),36),n=v(5,7);return range(n<=LMAX?n:0).map(i=>w===5?[v(0,2)+i,v(2,4),v(4,5),v(7,9)]:[v(0,2)+i,v(2,4),v(7,9)])});
+const zip=c=>c.length>100||c.some(q=>q[0]>35||q[1]>35)?runs(c):c.map(q=>q.slice(0,-1).map(b36).join('')+b36(q[q.length-1]).padStart(2,'0')).join(''),unzip=(s,w)=>({r:s.r,c:typeof s.c==='string'?s.c[0]==='~'?unrun(s.c,w):(s.c.match(new RegExp(`.{${w}}`,'g'))||[]).map(t=>[...t.slice(0,-2)].map(v=>parseInt(v,36)).concat(parseInt(t.slice(-2),36))):s.c}),zipAll=o=>Object.fromEntries(Object.entries(o).map(([n,a])=>[n,a.map(s=>({c:zip(s.c),r:s.r}))]));
 function addShape(n,s){ver++;const a=D.shapes[n]=D.shapes[n]||[],k=kOf(s),r=recipe(s);if(!a.some(q=>kOf(q)===k&&recipe(q)===r))a.push(s);return k}
-const cleanSolid=(n,s)=>s&&Array.isArray(s.c)&&Array.isArray(s.r)&&s.c.length===+n&&s.r.every(v=>Number.isInteger(v)&&v>0)&&s.c.every(q=>q.length===4&&q.every(v=>Number.isInteger(v)&&v>=0&&v<30)&&s.r[q[3]]>0)&&new Set(s.c.map(str1)).size===+n;
+const cleanSolid=(n,s)=>s&&Array.isArray(s.c)&&Array.isArray(s.r)&&s.c.length===+n&&s.r.every(v=>Number.isInteger(v)&&v>0)&&s.c.every(q=>q.length===4&&q.every((v,i)=>Number.isInteger(v)&&v>=0&&(i===3||v<200))&&s.r[q[3]]>0)&&new Set(s.c.map(str1)).size===+n;
 function addSolid(n,s){ver++;const a=D.solid[n]=D.solid[n]||[],k=kOf(s),r=recipe(s);if(!a.some(q=>kOf(q)===k&&recipe(q)===r))a.push(s);return k}
+const numsIn=a=>Object.keys(a||{}).map(Number).filter(n=>Number.isInteger(n)&&n>0&&n<=LMAX).sort((a,b)=>a-b);
 function merge(o){if(!o)return;ver++;
- for(let n=1;n<=MAX;n++)for(const z of o.solid?.[n]||[]){const s=unzip(z,5);if(cleanSolid(n,s))addSolid(n,s)}
- for(let n=1;n<=MAX;n++)for(const z of o.shapes?.[n]||[]){const s=unzip(z,4);if(cleanShape(n,s))addShape(n,s)}
+ for(const n of numsIn(o.solid))for(const z of o.solid[n]||[]){const s=unzip(z,5);if(cleanSolid(n,s))addSolid(n,s)}
+ for(const n of numsIn(o.shapes))for(const z of o.shapes[n]||[]){const s=unzip(z,4);if(cleanShape(n,s))addShape(n,s)}
  for(const n of[1,4,9,16,25])if(o.cleared?.[n])D.sp.sq[n]=1;
  for(const t in D.sp)for(const n in o.sp?.[t]||{})if(Number.isInteger(+n))D.sp[t][+n]=1;
  for(const k in o.rec||{}){const r=o.rec[k];if(/^[a-z]{2}\d+\/[012]$/.test(k)&&/^\d{1,200}$/.test(String(r.s))&&r.s>0&&r.k>0){const m=D.rec[k];D.rec[k]=m?{s:pack(bmax(m.s,r.s)),k:Math.min(m.k,+r.k),b:m.b||r.b?1:0}:{s:pack(r.s),k:+r.k,b:r.b?1:0}}}
@@ -491,12 +502,14 @@ function merge(o){if(!o)return;ver++;
  if((o.ft||0)>D.ft){D.ft=o.ft;if(o.top)for(const n in o.top)D.top[+n]=String(o.top[n]);else for(const n in o.fav||{}){const s=o.shapes?.[n]?.[o.fav[n]];if(cleanShape(n,s))D.top[n]=keyOf(s.c)}}}
 try{merge(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 let ref=null,cloud=false,busy=false,again=false;const sent={};
-const pages=()=>{const o={};for(let k=0;k<10;k++){const pick=a=>zipAll(Object.fromEntries(Object.entries(a).filter(([n,v])=>Math.floor((n-1)/10)===k&&v.length))),p={shapes:pick(D.shapes),solid:pick(D.solid)};if(Object.keys(p.shapes).length+Object.keys(p.solid).length)o['p'+k]=JSON.stringify(p)}if(Object.keys(D.mine).length)o.mine=JSON.stringify({mine:D.mine});o.main=JSON.stringify({...D,shapes:{},solid:{},mine:{}});return o};
+const pages=()=>{const o={};for(let k=0;k<LMAX/10;k++){const pick=a=>zipAll(Object.fromEntries(Object.entries(a).filter(([n,v])=>Math.floor((n-1)/10)===k&&v.length))),p={shapes:pick(D.shapes),solid:pick(D.solid)};if(Object.keys(p.shapes).length+Object.keys(p.solid).length)o['p'+k]=JSON.stringify(p)}if(Object.keys(D.mine).length)o.mine=JSON.stringify({mine:D.mine});o.main=JSON.stringify({...D,shapes:{},solid:{},mine:{}});return o};
 function store(){try{localStorage.setItem(KEY,JSON.stringify({...D,shapes:zipAll(D.shapes),solid:zipAll(D.solid)}))}catch(e){}}
 function save(){ver++;store();push();later()}
 async function push(){if(!cloud)return;if(busy){again=true;return}busy=true;const o=pages();for(const k in o)if(sent[k]!==o[k])try{await ref.doc('save/'+k).set({json:o[k]});sent[k]=o[k]}catch(e){break}busy=false;if(again){again=false;push()}}
 (async()=>{try{const db=await window.claude?.use?.('db');if(!db)return;ref=db;db.collection('save').onSnapshot(s=>{const was=JSON.stringify(D);for(const d of s.docs)try{const j=d.data().json;if(d.id)sent[d.id]=j;merge(JSON.parse(j))}catch(e){}if(!s.metadata?.fromCache&&!cloud){cloud=true;save()}if(JSON.stringify(D)===was)return;if(cur==='home')home();if(cur==='sel')menu();if(cur==='book'&&!$('page').classList.contains('on'))book()},()=>{})}catch(e){}})();
 // その数の仲間（作った形と特別な姿）
+// 会ったことのある、100より大きい数
+let bn=[],bnv=-1;const bigNs=()=>{if(bnv!==ver){bnv=ver;bn=[...new Set([D.shapes,D.solid,...Object.values(D.sp)].flatMap(o=>Object.keys(o).filter(n=>o[n]===1||o[n]?.length).map(Number)))].filter(n=>n>MAX).sort((a,b)=>a-b)}return bn},allNs=()=>[...range(MAX).map(i=>i+1),...bigNs()];
 let fk={},fkv=-1;
 function folk(n){if(fkv!==ver){fkv=ver;fk={}}return fk[n]||(fk[n]=folkOf(n))}
 function folkOf(n){const m=new Map();for(const s of D.shapes[n]||[]){const k=kOf(s),e=m.get(k);if(e)e.r.push(recipe(s));else m.set(k,{k,s,o:{c:s.c.map(q=>[q[0],q[1],0])},r:[recipe(s)]})}
@@ -578,7 +591,7 @@ let cur='home',level=0,pid='sq2';const Lv=()=>pid.startsWith('my')?0:level;
 function go(s){cur=s;$('toast').classList.remove('on');for(const i of['home','sel','play','quiz','sun','make','book'])$(i).classList.toggle('on',i===(s==='lab'||s==='puzzle'?'play':s));$('page').classList.remove('on');$('pick').classList.remove('on');$('rack').classList.remove('on')}
 let tt;const toast=m=>{$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2200)};
 const nudge=()=>{S.no();const b=$('bench');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')};
-function home(){const two=lately(),own=[...range(MAX).map(i=>i+1),...[...new Set(Object.values(D.sp).flatMap(o=>Object.keys(o).map(Number)))].filter(n=>n>MAX).sort((a,b)=>a-b)].filter(n=>folk(n).length&&!two.some(e=>e.n===n)),room=6-two.length,show=own.length>room?own.map(n=>[hash(n+'x'+new Date().getDate()),n]).sort((a,b)=>a[0]-b[0]).slice(0,room).map(x=>x[1]).sort((a,b)=>a-b):own,fill=[1,4,9,3,6,8].filter(n=>!own.includes(n)&&!two.some(e=>e.n===n)).slice(0,room-show.length);
+function home(){const two=lately(),own=allNs().filter(n=>folk(n).length&&!two.some(e=>e.n===n)),room=6-two.length,show=own.length>room?own.map(n=>[hash(n+'x'+new Date().getDate()),n]).sort((a,b)=>a[0]-b[0]).slice(0,room).map(x=>x[1]).sort((a,b)=>a-b):own,fill=[1,4,9,3,6,8].filter(n=>!own.includes(n)&&!two.some(e=>e.n===n)).slice(0,room-show.length);
  $('shelf').innerHTML=two.map(e=>`<button data-n="${e.n}" class="lately"${e.id?` data-id="${e.id}"`:` data-k="${hash(e.k)}"`}><span class="fr">${chara(e.n,e.o)}</span><b>${e.n}</b></button>`).join('')+show.map(n=>`<button data-n="${n}"><span class="fr">${chara(n,lead(n).o)}</span><b>${n}</b></button>`).join('')+fill.map(n=>`<button data-p="1" aria-label="まだ あっていない キャラ"><span class="fr">${chara(n,{mode:{1:'sq',4:'sq',9:'sq',3:'st',6:'st',8:'cu'}[n],dark:1})}</span><b>？</b></button>`).join('')}
 $('shelf').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.id){go('book');bt={sq:'sq',cu:'cu',st:'st',re:'re',ho:'ho'}[b.dataset.id.slice(0,2)]||'ra';book();openForm(b.dataset.id)}else if(b.dataset.n){go('book');openAny(+b.dataset.n)}else{go('sel');menu()}};
 $('toPz').onclick=()=>{go('sel');menu()};$('toLab').onclick=()=>openLab();$('toBook').onclick=()=>{go('book');book()};
@@ -603,7 +616,7 @@ $('selBack').onclick=()=>{go('home');home()};
 
 /* ---------- 作業台（パズルとラボで共通） ---------- */
 let P=null,lv=0,pcs=[],hist=[],sel=null,uid=1,cs=40,W=8,H=6,Dp=1,tx=0,ty=0,z=0,kept={},pickN=0,ghostHint=null,yaw=.65,V=null,lens=false;
-const LV=[6,9,12,16,22],LW=[8,12,16,28,38],TOPV=LV.length-1,lastC={};
+const LV=[6,9,12,16,22,30],LW=[8,12,16,28,38,50],TOPV=LV.length-1,lastC={};
 let lab3=false;const HI=10;
 const total=()=>pcs.reduce((a,p)=>a+p.n,0),lab=()=>cur==='lab',solidOn=()=>lab()?lab3:P.d3;
 const inT=(x,y,k)=>!lab()&&(P.full?x>=tx&&y>=ty&&k>=0&&x<tx+P.k&&y<ty+P.k&&k<(P.d3?P.k:1):P.set.has((x-tx)+','+(y-ty)+','+k)),dimOf=p=>p.full?[p.k,p.k,p.d3?p.k:1]:box(p.c);
@@ -650,7 +663,7 @@ function draw(ghost,hide){
   if(z)o+=below(hide)}
  const mark=(g,c,cls)=>g.c.length>25?(m=>m.length?`<path class="${cls}" transform="translate(${g.x*cs} ${g.y*cs}) scale(${cs})" d="${outline(m).d}" fill="${c}" opacity=".78"/>`:'')(g.c.filter(q=>q[2]+(g.z??z)===z)):g.c.filter(q=>q[2]+(g.z??z)===z).map(q=>`<rect class="${cls}" x="${(g.x+q[0])*cs+3}" y="${(g.y+q[1])*cs+3}" width="${cs-6}" height="${cs-6}" rx="${cs*.16}" fill="${c}" opacity=".78"/>`).join('');
  ghostAt=g=>{const e=$('gh');if(e)e.innerHTML=g?mark(g,'#ffd14a',''):''};
- for(const p of pcs)if(p!==hide){const c=p.c.filter(q=>q[2]+p.z===z);if(!c.length)continue;o+=`<g transform="translate(${p.x*cs} ${p.y*cs})">${blocks(p.n,c,cs,p.id===sel&&!hide)}`;const has=new Set(p.c.map(q=>q.join()));if(Dp>1)for(const q of c){const up=has.has([q[0],q[1],q[2]+1].join()),dn=has.has([q[0],q[1],q[2]-1].join());if(up)o+=`<path d="M${(q[0]+.84)*cs} ${(q[1]+.1)*cs}l${cs*.1} ${cs*.14}h${-cs*.2}Z" fill="#fff"/>`;if(dn)o+=`<path d="M${(q[0]+.84)*cs} ${(q[1]+.92)*cs}l${cs*.1} ${-cs*.14}h${-cs*.2}Z" fill="#fff"/>`}o+='</g>'}
+ for(const p of pcs)if(p!==hide){const c=p.c.filter(q=>q[2]+p.z===z);if(!c.length)continue;o+=`<g transform="translate(${p.x*cs} ${p.y*cs})">${blocks(p.n,c,cs,p.id===sel&&!hide)}`;const has=new Set(p.c.map(q=>q.join()));if(Dp>1){let ar='';for(const q of c){const up=has.has([q[0],q[1],q[2]+1].join()),dn=has.has([q[0],q[1],q[2]-1].join());if(up)ar+=`M${(q[0]+.84)*cs} ${(q[1]+.1)*cs}l${cs*.1} ${cs*.14}h${-cs*.2}Z`;if(dn)ar+=`M${(q[0]+.84)*cs} ${(q[1]+.92)*cs}l${cs*.1} ${-cs*.14}h${-cs*.2}Z`}if(ar)o+=`<path d="${ar}" fill="#fff"/>`}o+='</g>'}
  if(ghostHint)o+=mark(ghostHint,paint(ghostHint.n),'glow')+`<text x="${(ghostHint.x+ghostHint.lab[0]+.5)*cs}" y="${(ghostHint.y+ghostHint.lab[1]+.7)*cs}" text-anchor="middle" font-size="${cs*.55}" font-weight="900" fill="#fff">${ghostHint.n}</text>`;
  if(lens)o+=chunk(P.k).flatMap(([y,h],j)=>chunk(P.k).map(([x,w],i)=>`<rect class="glass" x="${(tx+x)*cs+3}" y="${(ty+y)*cs+3}" width="${w*cs-6}" height="${h*cs-6}" rx="10" fill="${(i+j)%2?'#ffd14a':'#ff6a45'}" fill-opacity=".34" stroke="#22315c" stroke-width="4"/>`)).join('');
  b.innerHTML=`<svg id="bs" width="${vw*cs}" height="${vh*cs}" viewBox="${V?V.x*cs:0} ${V?V.y*cs:0} ${vw*cs} ${vh*cs}">${o}<g id="gh">${ghost?mark(ghost,'#ffd14a',''):''}</g></svg>`;$('lens').textContent=V?'ぜんたい':lens?'やめる':'むしめがね';$('lens').classList.toggle('sun',!!V||lens);
@@ -667,16 +680,16 @@ $('stand').onclick=()=>{const p=pcs.find(p=>p.id===sel);if(!p)return;const c=ris
 
 /* 数字ボタンと形の列 */
 const GIFT=[...RE.map((_,i)=>'re'+(i+1)),...HO.map((_,i)=>'ho'+(i+1))];
-const okNum=n=>lab()?n<=MAX:(n<P.N||P.N===1&&n===1)&&!rules(P,Lv()).some(r=>r[0]==='even'&&n%2||r[0]==='odd'&&n%2===0);
+const okNum=n=>lab()?n<=LMAX:(n<P.N||P.N===1&&n===1)&&!rules(P,Lv()).some(r=>r[0]==='even'&&n%2||r[0]==='odd'&&n%2===0);
 let fc={},fv='';
 function forms(n){if(!okNum(n))return[];const v=ver+slot()+solidOn();if(v!==fv){fv=v;fc={}}return fc[n]||(fc[n]=formsOf(n))}
 const face2=new WeakMap(),sides=s=>{let e=face2.get(s.c);if(!e){const c=norm(s.c.map(q=>[q[0],q[1],0])),f=flip(c);face2.set(s.c,e=[[c,rkey(c)],[f,rkey(f)]])}return e};
 const slim=c=>{if(lab())return true;const a=dimOf(P).slice().sort((x,y)=>x-y);return box(c).sort((x,y)=>x-y).every((x,i)=>x<=a[i])};
-function formsOf(n){const wide=n>25&&n!==36;if(wide){const o=[],k=Math.round(Math.sqrt(n)),t=stepOf(n),seen=new Set(),add=(c,key)=>{if(!seen.has(key)){seen.add(key);o.push({n,c})}};if(D.sp.sq[n]&&(!lab()||n<=MAX))add(plate(k,k),n<=MAX?rkey(plate(k,k)):'sq');for(const s of D.shapes[n]||[])for(const[c,k]of sides(s))add(c,k);if(D.sp.st[n]&&isInt(t)){add(stairs(t),'st');add(flip(stairs(t)),'st2')}if(solidOn()){for(const s of D.solid[n]||[]){const c=norm(s.c.map(q=>[q[0],q[1],q[2]]));if(box(c).some(v=>v<=Dp))add(c,kOf(s))}if(D.sp.cu[n])add(cubeOf(Math.round(Math.cbrt(n))),'cu')}return o.filter(f=>slim(f.c))}const o=[],seen=new Set(),add=(c,k=mx(c,2)>0?key24(c):rkey(c))=>{if(!seen.has(k)){seen.add(k);o.push({n,c})}};
+function formsOf(n){const wide=n>25&&n!==36;if(wide){const o=[],k=Math.round(Math.sqrt(n)),t=stepOf(n),seen=new Set(),add=(c,key)=>{if(!seen.has(key)){seen.add(key);o.push({n,c})}};if(D.sp.sq[n])add(plate(k,k),rkey(plate(k,k)));for(const s of D.shapes[n]||[])for(const[c,k]of sides(s))add(c,k);if(D.sp.st[n]&&isInt(t)){add(stairs(t),'st');add(flip(stairs(t)),'st2')}if(solidOn()){for(const s of D.solid[n]||[]){const c=norm(s.c.map(q=>[q[0],q[1],q[2]]));if(box(c).some(v=>v<=Dp))add(c,kOf(s))}if(D.sp.cu[n])add(cubeOf(Math.round(Math.cbrt(n))),'cu')}return o.filter(f=>slim(f.c))}const o=[],seen=new Set(),add=(c,k=mx(c,2)>0?key24(c):rkey(c))=>{if(!seen.has(k)){seen.add(k);o.push({n,c})}};
  if(n<=(lab()?5:10))add(stick(n));for(const s of D.shapes[n]||[])for(const[c,k]of sides(s))add(c,k);
  if(D.sp.sq[n])add(plate(Math.sqrt(n),Math.sqrt(n)));if(D.sp.st[n]){const c=stairs(stepOf(n));add(c);add(flip(c))}for(const id of GIFT)if(prob(id).N===n&&n!==(cur==='puzzle'?P.N:0)&&got(id))add(prob(id).c);if(solidOn()){for(const s of D.solid[n]||[]){const c=norm(s.c.map(q=>[q[0],q[1],q[2]]));if(box(c).some(v=>v<=Dp)){add(c);add(flip(c))}}if(D.sp.cu[n]&&n>1)add(cubeOf(Math.round(Math.cbrt(n))))}return n>10?o.filter(f=>slim(f.c)):o}
 // 11からは、クリアでもらった板や立方体を大きい順に、そのあとラボの形
-const bigs=()=>{const top=lab()?MAX:Math.min(P.N-1,MAX),a=range(Math.max(0,top-10)).flatMap(i=>forms(i+11));if(lab())return a.reverse();if(P.N<=36)return a;const gift=[...new Set(Object.values(D.sp).flatMap(o=>Object.keys(o).map(Number)))].filter(n=>n>MAX&&n<P.N).sort((x,y)=>y-x).flatMap(n=>forms(n));return[...gift,...a.reverse()]};
+const bigs=()=>{const top=lab()?MAX:Math.min(P.N-1,MAX),more=bigNs().filter(n=>lab()||n<P.N).reverse().flatMap(n=>forms(n)),a=range(Math.max(0,top-10)).flatMap(i=>forms(i+11));if(lab())return[...more,...a.reverse()];if(P.N<=36)return a;return[...more,...a.reverse()]};
 const listOf=(n,all)=>{if(n!==11)return n>11?forms(n-100):forms(n);const a=bigs();if(all||a.length<=9)return a;const m=new Map();for(const f of a)m.has(f.n)?m.get(f.n).more++:m.set(f.n,{...f,more:1});return m.size>1?[...m.values()]:a};
 function nums(){$('nums').innerHTML=range(11).map(i=>{const n=i+1,a=listOf(n,true),l=a.find(f=>f===lastC[n]||lastC[n]&&f.n===lastC[n].n&&rkey(f.c)===rkey(lastC[n].c))||a[0];let m='';if(l){const[w,h]=box(l.c),s=Math.min(60/w,26/h,12);m=svgOf(w,h,s,l.c.length>25?`<path transform="scale(${s})" d="${outline(l.c).d}" fill="#fff" opacity=".9"/>`:flat(l.c).map(q=>`<rect x="${q[0]*s+.5}" y="${q[1]*s+.5}" width="${s-1}" height="${s-1}" rx="${s*.2}" fill="#fff" opacity=".9"/>`).join(''))}
   return `<button data-n="${n}" ${a.length?'':'disabled'} class="${pickN===n||n===11&&pickN>100?'on':''}" style="background:${n===11?'#4a5a86':css(n)};${n===1||n===7?'color:#22315c':''}">${n===11?'11〜':n}<span>${m}</span></button>`}).join('')}
@@ -706,7 +719,7 @@ const where=e=>{const[x,y]=at(e);return[x-drag.grab[0],y-drag.grab[1]-drag.lift]
 addEventListener('pointermove',e=>{const d=drag;if(!d||e.pointerId!==d.id)return;
  if(!d.moved){const mx=e.clientX-d.sx,my=e.clientY-d.sy;if(d.pan){if(d.tall)$('rack').scrollTop=d.st-my;else $('rack').scrollLeft=d.sl-mx;return}if(Math.hypot(mx,my)<10)return;
   if(d.cap&&(d.tall?Math.abs(my)>Math.abs(mx):Math.abs(mx)>Math.abs(my))){if(d.mouse)d.pan=true;else drag=null;return} // 横になぞったときは列を送る
-  d.moved=true;S.pick();if(lab()&&d.from==='tray'&&total()+d.p.n>MAX){toast(MAX+'まで つくれるよ');S.no();stop();return}
+  d.moved=true;S.pick();if(lab()&&d.from==='tray'&&total()+d.p.n>LMAX){toast(LMAX+'まで つくれるよ');S.no();stop();return}
   if(d.from==='tray')use(d.p);if(pickN){pickN=0;$('rack').classList.remove('on');$('nums').querySelectorAll('.on').forEach(b=>b.classList.remove('on'))}d.z=d.from==='bench'?d.p.z:Math.max(0,Math.min(z,Dp-box(d.p.c)[2]));if(d.from==='tray')room(d.p.c,d.z);draw(null,d.p);$('fly').innerHTML=pieceSvg(d.p.n,d.p.c,cs)}
  const[x0,y0]=where(e),r=$('bs').getBoundingClientRect(),{c,s,x,y}=aim(d.p,x0,y0,d.z);if(c!==d.p.c&&!d.spun||c===d.p.c&&d.spun){d.spun=c!==d.p.c;$('fly').innerHTML=pieceSvg(d.p.n,c,cs)}$('fly').style.transform=`translate3d(${r.left+(x-(V?V.x:0))*cs}px,${r.top+(y-(V?V.y:0))*cs}px,0)`;
  const k=s?s.join()+(d.spun?'r':''):'';if(k!==d.k){d.k=k;d.spot=s;d.c=c;ghostAt(s&&{c,x:s[0],y:s[1],z:d.z})}});
@@ -721,7 +734,7 @@ addEventListener('pointerup',e=>{const d=drag;if(!d||e.pointerId!==d.id)return;
 // 大きな問題では、さわるだけで 左上から順に すきまへ入る
 function firstFit(p){const o=occ(),h=box(p.c)[2],see=(a,b,c)=>!V||a>=V.x-.01&&b>=V.y-.01&&a+box(c)[0]<=V.x+V.w+.01&&b+box(c)[1]<=V.y+V.h+.01,[fw,fh]=dimOf(P);let best=null;
  for(const all of V?[false,true]:[true])for(let k=Math.min(z,Dp-h);k<=Dp-h;k++){for(const c of[p.c,turnZ(p.c)]){const[w,l]=box(c);out:for(let b=ty;b<=ty+fh-l;b++)for(let a=tx;a<=tx+fw-w;a++){if(best&&(b>best.y||b===best.y&&a>=best.x))break out;if((all||see(a,b,c))&&c.every(q=>inT(a+q[0],b+q[1],k+q[2])&&!o[((k+q[2])*H+b+q[1])*W+a+q[0]]))best={c,x:a,y:b,z:k}}}if(best)return best}return null}
-function tapTray(p){if(lab()&&total()+p.n>MAX){toast(MAX+'まで つくれるよ');S.no();return}
+function tapTray(p){if(lab()&&total()+p.n>LMAX){toast(LMAX+'まで つくれるよ');S.no();return}
  if(!lab()&&P.N>25){const f=firstFit(p);if(f){snap();Object.assign(p,f);z=p.z;pcs.push(p);sel=p.id;if(V&&(p.x+.5<V.x||p.y+.5<V.y||p.x>V.x+V.w||p.y>V.y+V.h))seat(p.x+box(p.c)[0]/2,p.y+box(p.c)[1]/2);S.drop();draw();nums();check();return}toast('この かたちが はいる すきまは ないよ')}
  const h=box(p.c)[2],k=Math.max(0,Math.min(z,Dp-h)),[w,l]=box(p.c),out=(a,b)=>p.c.every(q=>!inT(a+q[0],b+q[1],k+q[2]));
  let s=near(p.c,lab()?(W-w)/2:0,lab()?(H-l)/2:0,k,null,99,out);if(!s&&lab()){room(p.c,k);s=near(p.c,(W-w)/2,(H-l)/2,k)}s=s||near(p.c,0,0,k);
@@ -733,16 +746,17 @@ function aim(p,x,y,k){const s=snapTo(p.c,x,y,k,p),keepIt={c:p.c,s,x,y};if(lab()|
 function turn(p){const c=turnZ(p.c),[w,h]=box(p.c),[a,b]=box(c);while(lab()&&lv<TOPV&&(a>W||b>H))wider();const s=near(c,p.x+Math.floor((w-a)/2),p.y+Math.floor((h-b)/2),p.z,p,3)||seek(c,p);sel=p.id;if(str(c)===str(p.c)){draw();return}if(!s){nudge();draw();return}snap();p.c=c;[p.x,p.y]=s;S.turn();grow();draw();check()}
 $('undo').onclick=()=>{if(!hist.length)return;work();[pcs,lv,W,H]=JSON.parse(hist.pop());ghostHint=null;S.turn();draw()};
 $('clear').onclick=()=>{work();snap();pcs=[];grow();S.drop();draw()};
-$('mul').onclick=()=>{const p=pcs.find(p=>p.id===sel)||pcs[pcs.length-1];if(!p)return;const n=group(p).reduce((a,q)=>a+q.n,0),rest=total()-n,k=[2,3,4,5,10].filter(k=>rest+n*k<=MAX);if(!k.length){toast(MAX+'まで つくれるよ');S.no();return}
+$('mul').onclick=()=>{const p=pcs.find(p=>p.id===sel)||pcs[pcs.length-1];if(!p)return;const n=group(p).reduce((a,q)=>a+q.n,0),rest=total()-n,k=[2,3,4,5,10].filter(k=>rest+n*k<=LMAX);if(!k.length){toast(LMAX+'まで つくれるよ');S.no();return}
  const hh=box(norm(group(p).flatMap(cellsOf)))[2];$('pick').innerHTML=(lab3?k.filter(k=>k*hh<=HI).map(k=>`<button class="hot" data-k="${k}" data-u="1">↑ ${n}×${k}</button>`).join(''):'')+k.map(k=>`<button class="sun" data-k="${k}">${lab3?'→ ':''}${n}×${k}</button>`).join('');$('pick').classList.toggle('on');sel=p.id;draw()};
 $('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('pick').classList.remove('on');times(+b.dataset.k,!!b.dataset.u)};
-function times(k,up){const p=pcs.find(p=>p.id===sel),g=group(p),all=g.flatMap(cellsOf),x0=mn(all,0),y0=mn(all,1),z0=mn(all,2),c=norm(all),[w,h,dz]=box(c),down=!up&&w>=h,side=!up&&!down,zb=up?Math.min(z0,Dp-dz*k):z0,set=new Set(c.map(a=>a.join()));
- const hit=d=>range(k-1).some(i=>c.some(a=>set.has([a[0]+(side?d*(i+1):0),a[1]+(down?d*(i+1):0),a[2]+(up?d*(i+1):0)].join())));let d=1;while(hit(d))d++;if(up)d=dz;
- const every=range(k).flatMap(i=>c.map(a=>[a[0]+(side?d*i:0),a[1]+(down?d*i:0),a[2]+(up?d*i:0)]));
- snap();pcs=pcs.filter(q=>!g.includes(q));let s;while(!(s=near(every,x0,y0,zb))&&lv<TOPV){lv++;dims()}
- if(!s){[pcs,lv,W,H]=JSON.parse(hist.pop());nudge();draw();return}
- for(const i of range(k))for(const q of g)pcs.push({id:uid++,n:q.n,c:q.c,z:zb+q.z-z0+(up?d*i:0),x:s[0]+q.x-x0+(side?d*i:0),y:s[1]+q.y-y0+(down?d*i:0)});
- sel=pcs[pcs.length-1].id;range(k).forEach(i=>setTimeout(()=>S.pop(i),i*90));grow();draw()}
+function times(k,up){const p=pcs.find(p=>p.id===sel),g=group(p),all=g.flatMap(cellsOf),x0=mn(all,0),y0=mn(all,1),z0=mn(all,2),c=norm(all),[w,h,dz]=box(c),zb=up?Math.min(z0,Dp-dz*k):z0,set=new Set(c.map(str1));
+ const slide=(u,v)=>{const hit=d=>range(k-1).some(i=>c.some(a=>set.has(str1([a[0]+u*d*(i+1),a[1]+v*d*(i+1),a[2]]))));let d=1;while(hit(d))d++;return i=>[u*d*i,v*d*i,0]},down=()=>slide(0,1),side=()=>slide(1,0),rows=m=>()=>i=>[i%m*w,Math.floor(i/m)*h,0];
+ const lays=up?[()=>i=>[0,0,dz*i]]:[...(w>=h?[down,side]:[side,down]),...(k===10?[rows(5),rows(2)]:k===4?[rows(2)]:[])];
+ snap();pcs=pcs.filter(q=>!g.includes(q));const was=[lv,W,H];let s=null,off;
+ for(const l of lays){[lv,W,H]=was;off=l();const every=range(k).flatMap(i=>{const o=off(i);return c.map(a=>[a[0]+o[0],a[1]+o[1],a[2]+o[2]])});while(!(s=near(every,x0,y0,zb))&&lv<TOPV){lv++;dims()}if(s)break}
+ if(!s){[pcs,lv,W,H]=JSON.parse(hist.pop());toast('ひろすぎて ならべられないよ');nudge();draw();return}
+ for(const i of range(k)){const o=off(i);for(const q of g)pcs.push({id:uid++,n:q.n,c:q.c,z:zb+q.z-z0+o[2],x:s[0]+q.x-x0+o[0],y:s[1]+q.y-y0+o[1]})}
+ sel=pcs[pcs.length-1].id;range(k).forEach(i=>setTimeout(()=>S.pop(i),i*90));grow();draw();nums()}
 $('fin').onclick=()=>{if(!pcs.length)return;rack(0);if(group(pcs[0]).length<pcs.length){toast('はなれているよ。くっつけてね');nudge();return}
  const n=total(),all=pcs.flatMap((p,i)=>cellsOf(p).map(q=>[...q,i])),lo=[0,1,2].map(i=>mn(all,i)),c4=all.map(q=>[q[0]-lo[0],q[1]-lo[1],q[2]-lo[2],q[3]]),r=pcs.map(p=>p.n),known=folk(n).length>0,had=new Set(folk(n).map(e=>e.k)),thin=[2,1,0].find(i=>mx(c4,i)===0);
  let k,shape;if(thin===undefined){k=addSolid(n,{c:c4,r});shape=c4.map(q=>[q[0],q[1],q[2]])}else{const ax=[0,1,2].filter(i=>i!==thin),c=c4.map(q=>[q[ax[0]],q[ax[1]],q[3]]);k=addShape(n,{c,r});shape=c.map(q=>[q[0],q[1],0])}
@@ -796,21 +810,22 @@ function stageOn(){run++;$('toast').classList.remove('on');skip=false;for(const 
 function finish(btns){$('after').innerHTML=btns.map((b,i)=>`<button class="${i?'':'hot'}">${b[0]}</button>`).join('');[...$('after').children].forEach((b,i)=>b.onclick=()=>{run++;$('stage').innerHTML='';$('show').classList.remove('on');btns[i][1]()});setTimeout(()=>$('after').classList.add('on'),250)}
 // 体のブロックを数えながら出し、顔とパーツを付けて動かす
 async function appear(me,n,o,fast){const h=document.createElement('div');h.id='hero';h.innerHTML=chara(n,o);$('stage').appendChild(h);const cs=[...h.querySelectorAll('.cell')],ps=[...h.querySelectorAll('.part')].sort((a,b)=>a.dataset.k-b.dataset.k),f=h.querySelector('.face');[...cs,...ps,f].forEach(p=>p&&(p.style.display='none'));
- for(const[i,c]of cs.entries()){if(me!==run)return;c.style.display='';S.pop(i);await wait(fast?25:Math.max(45,220-n*8))}
+ const hop1=Math.ceil(cs.length/50);for(const[i,c]of cs.entries()){if(me!==run)return;c.style.display='';if(i%hop1&&i<cs.length-1)continue;S.pop(i/hop1|0);await wait(fast?25:Math.max(45,220-n*8))}
  for(const[i,p]of ps.entries()){if(me!==run)return;p.style.display='';S.pop(i+4);await wait(fast?60:300)}
  if(f)f.style.display='';h.classList.add('alive');await wait(fast?100:350)}
 async function birth(n,shape,known,old){
  const me=stageOn(),st=$('stage'),w=st.clientWidth,h=st.clientHeight,f=factors(n),prime=f.length===1,d3=mx(shape,2)>0,wide=Math.ceil(Math.sqrt(n)),sh=d3?range(n).map(i=>[i%wide,Math.floor(i/wide),0]):shape;
- const cells=sh.map(()=>{const d=document.createElement('div');d.className='c';d.style.background=css(n);st.appendChild(d);return d});
- const put=(pos,odd=()=>false)=>{const[a,b]=box(pos),s=n<=25?Math.min(30,(w-10)/Math.max(n,box(sh)[0]),h/Math.max(6,box(sh)[1])):Math.min(30,(w-10)/a,(h-10)/b),g1=s>12?2:1;cells.forEach((c,i)=>{c.style.width=c.style.height=s-g1+'px';if(s<14)c.style.borderRadius=s*.2+'px';c.style.transform=`translate(${w/2-a*s/2+pos[i][0]*s}px,${h/2-b*s/2+pos[i][1]*s}px)`;c.style.background=odd(i)?'#ff5a4d':css(n)})};
+ const big=n>100,pic=big?st.appendChild(document.createElement('div')):null;if(big)pic.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center';
+ const cells=big?[]:sh.map(()=>{const d=document.createElement('div');d.className='c';d.style.background=css(n);st.appendChild(d);return d});
+ const put=(pos,odd=()=>false)=>{const[a,b]=box(pos);if(big){const s=Math.min(30,(w-10)/a,(h-10)/b),d=['',''];pos.forEach((q,i)=>d[odd(i)?1:0]+=`M${q[0]+.04} ${q[1]+.04}h.92v.92h-.92z`);pic.innerHTML=`<svg width="${a*s}" height="${Math.max(b*s,12)}" viewBox="0 0 ${a} ${b}" preserveAspectRatio="none" style="animation:pop .35s"><path d="${d[0]}" fill="${seven(n)?'url(#opal1)':col(n)}"/><path d="${d[1]}" fill="#ff5a4d"/></svg>`;return}const s=n<=25?Math.min(30,(w-10)/Math.max(n,box(sh)[0]),h/Math.max(6,box(sh)[1])):Math.min(30,(w-10)/a,(h-10)/b),g1=s>12?2:1;cells.forEach((c,i)=>{c.style.width=c.style.height=s-g1+'px';if(s<14)c.style.borderRadius=s*.2+'px';c.style.transform=`translate(${w/2-a*s/2+pos[i][0]*s}px,${h/2-b*s/2+pos[i][1]*s}px)`;c.style.background=odd(i)?'#ff5a4d':css(n)})};
  const grid=q=>n>25&&q<n&&q*q<n?range(n).map(i=>[Math.floor(i/q),i%q,0]):range(n).map(i=>[i%q,Math.floor(i/q),0]);
  put(sh);$('say').textContent=n;
- if(d3){cells.forEach(c=>c.style.opacity=0);const cv=document.createElement('canvas');cv.style.cssText='position:absolute;left:50%;top:50%;width:260px;height:260px;margin:-130px 0 0 -130px';st.appendChild(cv);for(let a=0;a<(known?12:26);a++){iso(cv,shape.map(p=>({p,c:tint(n)})),.65+a*.12,260);await wait(40);if(me!==run)return}cv.remove();cells.forEach(c=>c.style.opacity=1)}
- if(!known){await wait(700);if(me!==run)return;S.glow();cells.forEach(c=>c.style.background='#fff6c9');await wait(500);if(me!==run)return;
+ if(d3){if(big)pic.style.opacity=0;cells.forEach(c=>c.style.opacity=0);const cv=document.createElement('canvas');cv.style.cssText='position:absolute;left:50%;top:50%;width:260px;height:260px;margin:-130px 0 0 -130px';st.appendChild(cv);for(let a=0;a<(known?12:26);a++){iso(cv,shape.map(p=>({p,c:tint(n)})),.65+a*.12,260);await wait(40);if(me!==run)return}cv.remove();if(big)pic.style.opacity=1;cells.forEach(c=>c.style.opacity=1)}
+ if(!known){await wait(700);if(me!==run)return;S.glow();if(big)pic.querySelector('path').setAttribute('fill','#fff6c9');cells.forEach(c=>c.style.background='#fff6c9');await wait(500);if(me!==run)return;
   if(prime&&n>2){for(const q of(n>25?[2,3,5,7].filter(q=>q*q<=n):[2,3,4,5].filter(q=>q<n&&q*q<=n+3).slice(0,3))){const rem=n%q;put(grid(q),i=>i>=n-rem);S.no();$('sub').textContent='あまっちゃう…';await wait(1050);if(me!==run)return}put(grid(n));$('sub').textContent='ながしかくに ならべない！';S.glow();await wait(1100)}
   else if(n>1){const q=f[f.length-1];put(grid(q));$('sub').textContent=`${n/q} × ${q}`;S.drop();await wait(1100)}}
  else await wait(350);
- if(me!==run)return;cells.forEach(c=>c.remove());$('sub').textContent='';
+ if(me!==run)return;if(big)pic.remove();cells.forEach(c=>c.remove());$('sub').textContent='';
  if(n>1){const gap=Math.min(120,w/f.length),ts=[...new Set(f)].map((p,i,u)=>{const t=document.createElement('div');t.className='t';t.style.left=w/2+(i-(u.length-1)/2)*gap+'px';t.innerHTML=partIcon(p)+p;st.appendChild(t);S.pop(i);return t});
   $('say').textContent=prime?n:`${n} = ${f.join(' × ')}`;await wait(known?600:1300);if(me!==run)return;ts.forEach(t=>{t.style.left='50%';t.style.transform='scale(.1)'});await wait(420);if(me!==run)return;ts.forEach(t=>t.remove())}
  await appear(me,n,d3?{mode:'3d',c:shape}:{c:sh},known);if(me!==run)return;S.win();$('sub').textContent=old?'また あったね！':known?'あたらしい かたちの '+n+'！':'はじめまして！';
@@ -847,9 +862,9 @@ const TABS=[['made','つくった'],['sq','せいほうけい'],['cu','りっぽ
 const LOST='<svg viewBox="0 -12 200 214" aria-hidden="true"><rect x="52" y="66" width="96" height="96" rx="20" fill="#f0d695"/><text x="100" y="138" text-anchor="middle" font-size="68" font-weight="900" fill="#b78f3c">？</text></svg>';
 const card=(n,own)=>`<button data-n="${n}" data-t="" ${own?'':'disabled'}><span class="fr"${own?` data-mk="${n}"`:''}>${own?'':LOST}</span><b>${n}</b></button>`;
 function book(){const g=$('grid'),y=g.scrollTop,same=g.dataset.t===bt;$('tabs').innerHTML=TABS.map(([t,n])=>`<button data-t="${t}" class="${t===bt?'on':''}">${n}</button>`).join('');g.dataset.t=bt;g.className=bt==='pr'?'kin':bt==='wd'?'words':'';
- if(bt==='made'){eye.disconnect();g.innerHTML=range(MAX).map(i=>card(i+1,made(i+1).length)).join('');watch(g)}
+ if(bt==='made'){eye.disconnect();const up=bigNs().filter(n=>made(n).length);g.innerHTML=(up.length?`<h3>1から 100</h3>`:'')+range(MAX).map(i=>card(i+1,made(i+1).length)).join('')+(up.length?'<h3>100より おおきい かず</h3>'+up.map(n=>card(n,1)).join(''):'');watch(g)}
  else if(bt==='wd')g.innerHTML=Object.keys(LESSON).map(w=>{const q=LESSON[w].s[{dv:1,eo:2,pr:3,sq:1,cu:0,st:3,pf:1,ab:1,tw:3,pp:1,rv:9,tp:1,pn:1,hx:2,fb:5,te:0,on:2}[w]],a=q?mx(q.c,0)+1:1,b=q?mx(q.c,1)+1:1;return`<button data-w="${w}"><svg viewBox="${-(Math.max(a,b)-a)/2} ${-(Math.max(a,b)-b)/2} ${Math.max(a,b)} ${Math.max(a,b)}" aria-hidden="true">${q?q.c.map(c=>`<rect x="${c[0]+.04}" y="${c[1]+.04}" width=".92" height=".92" rx="${w==='hx'?.45:.15}" fill="${c[2]}"/>`).join(''):'<rect width="1" height="1" rx=".15" fill="#37bf8f"/><text x=".5" y=".68" text-anchor="middle" font-size=".5" font-weight="900" fill="#fff">11</text>'}</svg><b>${LESSON[w].n}</b><small>${REAL[w]||''}</small></button>`}).join('');
- else if(bt==='pr'){eye.disconnect();g.innerHTML=Object.keys(PART).map(p=>{const ns=[...range(MAX).map(i=>i+1),...[...new Set(Object.values(D.sp).flatMap(o=>Object.keys(o).map(Number)))].filter(n=>n>MAX).sort((a,b)=>a-b)].filter(n=>n%p===0&&folk(n).length+(n<=MAX)),have=ns.filter(n=>folk(n).length).length;return`<h2><span class="ic">${partIcon(+p)}</span>${p}の なかま<small>${have?PART[p]:'？？？'}　${have} / ${ns.length}</small></h2><div class="pan line">${ns.map(n=>card(n,folk(n).length)).join('')}</div>`}).join('');watch(g)}
+ else if(bt==='pr'){eye.disconnect();g.innerHTML=[...Object.keys(PART),...new Set(bigNs().flatMap(n=>factors(n)).filter(p=>p>MAX).sort((a,b)=>a-b))].map(p=>{const ns=allNs().filter(n=>n%p===0&&folk(n).length+(n<=MAX)),have=ns.filter(n=>folk(n).length).length;return`<h2><span class="ic">${partIcon(+p)}</span>${p}の なかま<small>${have?PART[p]||'かずの わ':'？？？'}　${have} / ${ns.length}</small></h2><div class="pan line">${ns.map(n=>card(n,folk(n).length)).join('')}</div>`}).join('');watch(g)}
  else if(bt==='re'||bt==='ho'||bt==='ra'){eye.disconnect();const my=bt==='ra'?mineIds().map(k=>'my'+k):[],ids=bt==='ra'?['ra','rb'].flatMap(t=>{const have=[...new Set(Object.keys(D.rec).filter(k=>k.startsWith(t)).map(k=>+k.slice(2,-2)))].sort((a,b)=>a-b);let nx=1;while(have.includes(nx))nx++;return[...have,nx].map(k=>t+k)}):range(CAT.find(c=>c[0]===bt)[2]).map(i=>bt+(i+1));
   const one=id=>{const p=prob(id),own=got(id);return`<button data-t="${p.t}" data-id="${id}" aria-label="${own?p.N:'まだ あっていない キャラ'}"><span class="fr" data-lz="${id}"></span><b>${own?p.N:'？'}</b>${band(topPts(id))}</button>`};g.innerHTML=(my.length?'<h3>じぶんの もんだい</h3>'+my.map(one).join('')+'<h3>いろいろな かたち</h3>':'')+ids.map(one).join('');watch(g)}
  else{eye.disconnect();g.innerHTML=range(CAT.find(c=>c[0]===bt)[2]).map(i=>{const id=bt+(i+1),p=prob(id),n=p.sp[1],own=D.sp[bt][n];return(bt==='sq'&&i===20?'<h3>おまけ</h3>':'')+`<button data-n="${n}" data-t="${bt}" ${own?'':'data-q="'+(i+1)+'"'} aria-label="${own?n:'まだ あっていない キャラ'}"><span class="fr" data-lz="${id}"></span><b>${own?n:p.name}</b>${band(topPts(id))}</button>`}).join('');watch(g)}
@@ -1451,7 +1466,7 @@ async function readCode(s){const t=s.normalize('NFKC').replace(/[\s\u200b-\u200d
  // 頭の NC1: が ぬけていても、中身が そろっていれば 読む
  else{for(const d of(t.match(/[\w-]{60,}/g)||[]))for(const k of['1','0'])if(!o)try{const q=await open1(k,d);if(q&&typeof q==='object'&&q.v)o=q}catch(e){}if(!o)return`コードの はじめか おわりが ぬけているみたい（はじめの もじ「${t.slice(0,6)}」・${t.length}もじ）。「NC1:」から さいごまで いるよ`}
  try{merge(o)}catch(e){return'コードを よみこめなかったよ'}save();return''}
-const tally=()=>`キャラ ${range(MAX).filter(i=>folk(i+1).length).length}たい・クリア ${new Set(Object.keys(D.rec).map(k=>k.split('/')[0])).size}もん`;
+const tally=()=>`キャラ ${allNs().filter(n=>folk(n).length).length}たい・クリア ${new Set(Object.keys(D.rec).map(k=>k.split('/')[0])).size}もん`;
 let codeNow='';const memoSay=(t,ok)=>{$('memoMsg').textContent=t;$('memoMsg').classList.toggle('ok',!!ok);if(t)$('memo').scrollTop=0};
 const memoFill=async()=>{$('codeOut').value='';$('copyCode').disabled=true;codeNow=await codeOf();$('codeOut').value=codeNow;$('copyCode').disabled=false;$('memoNow').textContent=tally()};
 $('toMemo').onclick=()=>{$('memo').classList.add('on');$('codeIn').value='';memoSay('');$('addHome').style.display=window.NCV&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'':'none';syncShow();memoFill()};
